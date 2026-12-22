@@ -28,3 +28,10 @@ Before the presentation: run `python scripts/setup_db.py …` so the data is fre
 python tests\crash_recovery.py --dsn "postgresql://postgres@localhost:5433/escrow" --pg-ctl "C:\Program Files\PostgreSQL\18\bin\pg_ctl.exe" --pgdata C:\pg_practice\data --logfile C:\pg_practice\server.log --pg-options "-p 5433"
 ```
 Point at: 5/5 committed payments survive, the uncommitted 999,999 top-up is gone, and the log lines *"database system was not properly shut down; automatic recovery in progress"* and *"redo starts at …"*.
+
+## 7. Backup and recovery (1 min, terminal)
+Before the presentation run `python scripts\backup_db.py`. If anything gets deleted, or to show it on purpose:
+```powershell
+python tests\backup_restore_demo.py
+```
+It drops a payment table and a procedure, empties the disputes and bids, then restores the backup and shows every row count matching again.
