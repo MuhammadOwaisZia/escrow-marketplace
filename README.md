@@ -99,9 +99,33 @@ pending ──fund──▶ funded ──submit──▶ submitted ──release
 | MVCC snapshots (`xmin`, REPEATABLE READ) | `tests/deadlock_mvcc.py`, DB Lab → MVCC |
 | WAL, checkpoints, crash recovery | `tests/crash_recovery.py` |
 | Stored procedures, triggers, cursors | `sql/02_procedures.sql`, `sql/03_triggers.sql`, `sql/04_jobs.sql` |
+| Backup and recovery (pg_dump / pg_restore) | `scripts/backup_db.py`, `scripts/restore_db.py`, `tests/backup_restore_demo.py` |
 | Views and role-based access | `sql/05_views_roles.sql` (roles `escrow_client`, `escrow_freelancer`, `escrow_arbitrator`, `escrow_admin`) |
 
 Planned extensions from later labs (replication and 2PC, partitioning, backup/restore, MongoDB for chats and evidence) can be added as new numbered files in `sql/` without touching the core.
+
+## Backup and recovery
+
+If tables, rows, procedures or even the whole database get deleted, you can bring everything back from a backup file. Run these from the project folder in the VS Code terminal (PowerShell). They use the password from `app\.streamlit\secrets.toml` and find PostgreSQL in `C:\Program Files\PostgreSQL` by themselves.
+
+**1. Take a backup** (do this after setup and again before every demo):
+```powershell
+python scripts\backup_db.py
+```
+This writes `backups\escrow_<date>_<time>.dump` (about 15 MB, compressed). Add `--sql` to also get a readable `.sql` copy you can open in pgAdmin.
+
+**2. Recover after something was deleted:**
+```powershell
+python scripts\restore_db.py
+```
+It takes the newest file in `backups\`, asks you to type `yes`, then rebuilds the database from it and prints the row counts and an integrity check. To use a particular file: `python scripts\restore_db.py backups\escrow_initial.dump`. Anything added after the backup was taken is lost, so back up first.
+
+**3. Show it working** (backs up, drops `release_payment`, drops `sp_fund_milestone`, empties `dispute` and `bid`, then recovers and checks that every count matches):
+```powershell
+python tests\backup_restore_demo.py
+```
+
+`backups\escrow_initial.dump` is already in the repo: a full backup of a freshly built database, so you can recover even if you never made one yourself. If the scripts can't find PostgreSQL, add `--pg-bin "C:\Program Files\PostgreSQL\18\bin"`. pgAdmin can do the same with right-click on the database, then **Backup…** / **Restore…** (format: Custom).
 
 ## Running the tests
 
@@ -139,6 +163,9 @@ sql/
   06_indexes.sql        tuning indexes and statistics (run after loading data)
 data/generate_data.py   ~540k rows with generate_series + a demo story through the real procedures
 scripts/setup_db.py     builds everything in one command
+scripts/backup_db.py    pg_dump backup to backups/
+scripts/restore_db.py   recovers the database from a backup file
+backups/                escrow_initial.dump, a ready-made full backup
 tests/                  concurrency, deadlock/MVCC, crash recovery, EXPLAIN ANALYZE benchmark
 app/                    Streamlit front end (app.py, views/, ui.py, db.py, escrow_lab.py)
 docs/                   benchmark results, demo script, screenshots
