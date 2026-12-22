@@ -11,35 +11,35 @@ import streamlit as st
 # --------------------------------------------------------------------------
 # Colours: clean and light, one green accent
 # --------------------------------------------------------------------------
-PRIMARY = "#108A00"
-INK = "#1F2328"
-MUTED = "#5E6670"
-# Chart series (validated categorical order: blue, orange, aqua)
-SERIES = {"deposit": "#257de0", "refund": "#f47230", "release": "#00b894"}
+PRIMARY = "#2EA043"
+INK = "#E6E8EB"
+MUTED = "#9AA3B2"
+# Chart series: the dark-mode steps of the validated categorical palette (blue, orange, aqua)
+SERIES = {"deposit": "#338ced", "refund": "#e76624", "release": "#00a888"}
 
 STATUS_STYLE = {
     # escrow / milestone
-    "pending":     ("#F1F3F5", "#495057", "Not funded"),
-    "funded":      ("#E7F0FF", "#1D4ED8", "Funded"),
-    "submitted":   ("#FFF4DB", "#8A5300", "Delivered"),
-    "released":    ("#E6F4E2", "#0B6B00", "Paid"),
-    "refunded":    ("#FFEBDD", "#9A3412", "Refunded"),
-    "disputed":    ("#FDE7E7", "#A61B1B", "In dispute"),
+    "pending":     ("rgba(154,163,178,.16)", "#C9CED6", "Not funded"),
+    "funded":      ("rgba(56,139,253,.18)",  "#79B8FF", "Funded"),
+    "submitted":   ("rgba(210,153,34,.20)",  "#F2CC60", "Delivered"),
+    "released":    ("rgba(46,160,67,.20)",   "#56D364", "Paid"),
+    "refunded":    ("rgba(219,109,40,.20)",  "#FFA657", "Refunded"),
+    "disputed":    ("rgba(248,81,73,.20)",   "#FF7B72", "In dispute"),
     # jobs
-    "open":        ("#E7F0FF", "#1D4ED8", "Open"),
-    "in_progress": ("#E6F4E2", "#0B6B00", "In progress"),
-    "completed":   ("#F1F3F5", "#495057", "Completed"),
-    "cancelled":   ("#F1F3F5", "#495057", "Cancelled"),
+    "open":        ("rgba(56,139,253,.18)",  "#79B8FF", "Open"),
+    "in_progress": ("rgba(46,160,67,.20)",   "#56D364", "In progress"),
+    "completed":   ("rgba(154,163,178,.16)", "#C9CED6", "Completed"),
+    "cancelled":   ("rgba(154,163,178,.16)", "#C9CED6", "Cancelled"),
     # bids / disputes
-    "accepted":    ("#E6F4E2", "#0B6B00", "Accepted"),
-    "rejected":    ("#F1F3F5", "#5E6670", "Not chosen"),
-    "withdrawn":   ("#F1F3F5", "#5E6670", "Withdrawn"),
-    "resolved":    ("#E6F4E2", "#0B6B00", "Resolved"),
+    "accepted":    ("rgba(46,160,67,.20)",   "#56D364", "Accepted"),
+    "rejected":    ("rgba(154,163,178,.16)", "#9AA3B2", "Not chosen"),
+    "withdrawn":   ("rgba(154,163,178,.16)", "#9AA3B2", "Withdrawn"),
+    "resolved":    ("rgba(46,160,67,.20)",   "#56D364", "Resolved"),
     # roles
-    "client":      ("#E7F0FF", "#1D4ED8", "Client"),
-    "freelancer":  ("#E6F4E2", "#0B6B00", "Freelancer"),
-    "arbitrator":  ("#FFF4DB", "#8A5300", "Arbitrator"),
-    "admin":       ("#1F2328", "#FFFFFF", "Admin"),
+    "client":      ("rgba(56,139,253,.18)",  "#79B8FF", "Client"),
+    "freelancer":  ("rgba(46,160,67,.20)",   "#56D364", "Freelancer"),
+    "arbitrator":  ("rgba(210,153,34,.20)",  "#F2CC60", "Arbitrator"),
+    "admin":       ("rgba(230,232,235,.16)", "#E6E8EB", "Admin"),
 }
 
 CSS = """
@@ -49,13 +49,13 @@ html, body, [class*="css"], .stMarkdown, .stText, button, input, textarea, selec
     font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
 }
 .block-container { padding-top: 2rem; padding-bottom: 4rem; max-width: 1180px; }
-h1, h2, h3, h4 { color: #1F2328; letter-spacing: -0.01em; }
+h1, h2, h3, h4 { color: #F0F2F5; letter-spacing: -0.01em; }
 p, li, label, .stMarkdown { font-size: 17px; }
-[data-testid="stSidebar"] { border-right: 1px solid #E3E6E8; }
+[data-testid="stSidebar"] { border-right: 1px solid #2B3240; }
 [data-testid="stSidebarNavLink"] { border-radius: 8px; padding: 6px 10px; }
 [data-testid="stSidebarNavLink"] span { font-size: 16.5px !important; }
-[data-testid="stSidebarNavLink"][aria-current="page"] { background: #E6F4E2; }
-[data-testid="stSidebarNavLink"][aria-current="page"] span { color: #0B6B00 !important; font-weight: 600; }
+[data-testid="stSidebarNavLink"][aria-current="page"] { background: rgba(46,160,67,.18); }
+[data-testid="stSidebarNavLink"][aria-current="page"] span { color: #56D364 !important; font-weight: 600; }
 [data-testid="stSidebarHeader"] img { height: 2.3rem; max-width: 100%; }
 header[data-testid="stHeader"] { background: transparent; }
 .stButton > button, .stFormSubmitButton > button, [data-testid="stPopover"] button { font-size: 16px; font-weight: 600; min-height: 2.75rem; }
@@ -64,67 +64,67 @@ header[data-testid="stHeader"] { background: transparent; }
 [data-testid="stExpander"] summary p { font-size: 16.5px; font-weight: 600; }
 
 /* Cards */
-.eh-card { background: #FFFFFF; border: 1px solid #E3E6E8; border-radius: 12px; padding: 18px 20px; }
+.eh-card { background: #161B22; border: 1px solid #2B3240; border-radius: 12px; padding: 18px 20px; }
 .eh-kpi { display: flex; flex-direction: column; gap: 4px; height: 100%; }
-.eh-kpi .label { font-size: 15px; font-weight: 500; color: #5E6670; }
-.eh-kpi .value { font-size: 30px; font-weight: 700; color: #1F2328; line-height: 1.15; }
-.eh-kpi .sub { font-size: 14.5px; color: #5E6670; }
+.eh-kpi .label { font-size: 15px; font-weight: 500; color: #9AA3B2; }
+.eh-kpi .value { font-size: 30px; font-weight: 700; color: #F0F2F5; line-height: 1.15; }
+.eh-kpi .sub { font-size: 14.5px; color: #9AA3B2; }
 
 /* Page header */
 .eh-hero { padding: 0 0 14px 0; }
 .eh-hero h1 { font-size: 34px; font-weight: 700; margin: 0 0 6px 0; padding: 0; }
-.eh-hero p { color: #5E6670; font-size: 18px; margin: 0; }
+.eh-hero p { color: #9AA3B2; font-size: 18px; margin: 0; }
 
 /* Badges and chips */
 .eh-badge { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 14px; font-weight: 600;
             line-height: 20px; white-space: nowrap; }
 .eh-chip { display: inline-block; padding: 3px 11px; margin: 3px 6px 3px 0; border-radius: 999px; font-size: 14px;
-           background: #F1F3F5; color: #343A40; }
+           background: #21262D; color: #C9D1D9; }
 
 /* Items */
-.eh-item-title { font-size: 20px; font-weight: 600; color: #1F2328; margin: 0 0 4px 0; }
-.eh-meta { color: #5E6670; font-size: 15px; }
-.eh-money { font-weight: 700; font-size: 22px; color: #1F2328; }
+.eh-item-title { font-size: 20px; font-weight: 600; color: #F0F2F5; margin: 0 0 4px 0; }
+.eh-meta { color: #9AA3B2; font-size: 15px; }
+.eh-money { font-weight: 700; font-size: 22px; color: #F0F2F5; }
 
 /* Escrow stepper */
 .eh-steps { display: flex; align-items: center; margin: 6px 0; }
-.eh-step { display: flex; align-items: center; gap: 6px; font-size: 14.5px; color: #8A9199; font-weight: 500; white-space: nowrap; }
+.eh-step { display: flex; align-items: center; gap: 6px; font-size: 14.5px; color: #7D8590; font-weight: 500; white-space: nowrap; }
 .eh-dot { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-          font-size: 12px; background: #fff; color: #8A9199; border: 2px solid #D9DEE3; }
-.eh-step.done .eh-dot { background: #108A00; border-color: #108A00; color: #fff; }
-.eh-step.done { color: #1F2328; }
-.eh-step.current .eh-dot { border-color: #108A00; color: #108A00; }
-.eh-step.current { color: #0B6B00; font-weight: 600; }
-.eh-step.bad .eh-dot { background: #C62828; border-color: #C62828; color: #fff; }
-.eh-step.bad { color: #A61B1B; font-weight: 600; }
+          font-size: 12px; background: #0E1117; color: #7D8590; border: 2px solid #30363D; }
+.eh-step.done .eh-dot { background: #2EA043; border-color: #2EA043; color: #fff; }
+.eh-step.done { color: #E6E8EB; }
+.eh-step.current .eh-dot { border-color: #56D364; color: #56D364; }
+.eh-step.current { color: #56D364; font-weight: 600; }
+.eh-step.bad .eh-dot { background: #DA3633; border-color: #DA3633; color: #fff; }
+.eh-step.bad { color: #FF7B72; font-weight: 600; }
 .eh-step.warn .eh-dot { background: #D9480F; border-color: #D9480F; color: #fff; }
-.eh-step.warn { color: #9A3412; font-weight: 600; }
-.eh-bar { flex: 1; height: 2px; background: #D9DEE3; margin: 0 8px; min-width: 16px; }
-.eh-bar.done { background: #108A00; }
+.eh-step.warn { color: #FFA657; font-weight: 600; }
+.eh-bar { flex: 1; height: 2px; background: #30363D; margin: 0 8px; min-width: 16px; }
+.eh-bar.done { background: #2EA043; }
 
 /* People and wallet */
 .eh-avatar { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
              font-weight: 600; font-size: 14px; color: #fff; flex-shrink: 0; }
 .eh-person { display: flex; gap: 12px; align-items: center; }
-.eh-person .n { font-weight: 600; color: #1F2328; font-size: 16.5px; }
-.eh-person .s { font-size: 14.5px; color: #5E6670; }
-.eh-wallet { background: #E6F4E2; border-radius: 12px; padding: 14px 16px; margin: 12px 0 6px 0; }
-.eh-wallet .t { font-size: 14px; color: #0B6B00; font-weight: 600; }
-.eh-wallet .v { font-size: 26px; font-weight: 700; color: #1F2328; }
-.eh-wallet .h { font-size: 14px; color: #5E6670; margin-top: 2px; }
-.eh-stat .k { font-size: 14.5px; color: #5E6670; }
-.eh-stat .v { font-size: 21px; font-weight: 700; color: #1F2328; }
+.eh-person .n { font-weight: 600; color: #F0F2F5; font-size: 16.5px; }
+.eh-person .s { font-size: 14.5px; color: #9AA3B2; }
+.eh-wallet { background: rgba(46,160,67,.14); border: 1px solid rgba(46,160,67,.35); border-radius: 12px; padding: 14px 16px; margin: 12px 0 6px 0; }
+.eh-wallet .t { font-size: 14px; color: #56D364; font-weight: 600; }
+.eh-wallet .v { font-size: 26px; font-weight: 700; color: #F0F2F5; }
+.eh-wallet .h { font-size: 14px; color: #9AA3B2; margin-top: 2px; }
+.eh-stat .k { font-size: 14.5px; color: #9AA3B2; }
+.eh-stat .v { font-size: 21px; font-weight: 700; color: #F0F2F5; }
 
-.eh-empty { text-align: center; padding: 36px 10px; color: #5E6670; font-size: 17px; border: 1.5px dashed #D9DEE3; border-radius: 12px; }
+.eh-empty { text-align: center; padding: 36px 10px; color: #9AA3B2; font-size: 17px; border: 1.5px dashed #30363D; border-radius: 12px; }
 .eh-empty .e { font-size: 28px; }
-.eh-quote { border-left: 3px solid #D9DEE3; padding: 2px 0 2px 12px; color: #343A40; font-size: 16px; margin: 8px 0; }
-.eh-pass { background: #E6F4E2; color: #0B6B00; border-radius: 10px; padding: 14px 18px; font-weight: 600; font-size: 18px; }
-.eh-fail { background: #FDE7E7; color: #A61B1B; border-radius: 10px; padding: 14px 18px; font-weight: 600; font-size: 18px; }
-.eh-log { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; background: #F7F8F7; border: 1px solid #E3E6E8;
-          color: #1F2328; border-radius: 10px; padding: 14px 16px; line-height: 1.8; }
-.eh-log .err { color: #A61B1B; font-weight: 600; } .eh-log .ok { color: #0B6B00; font-weight: 600; }
-.eh-howto { background: #F7F8F7; border: 1px solid #E3E6E8; border-radius: 10px; padding: 14px 18px; font-size: 16px; color: #343A40; margin-bottom: 14px; }
-.eh-howto b { color: #1F2328; }
+.eh-quote { border-left: 3px solid #30363D; padding: 2px 0 2px 12px; color: #C9D1D9; font-size: 16px; margin: 8px 0; }
+.eh-pass { background: rgba(46,160,67,.18); color: #56D364; border-radius: 10px; padding: 14px 18px; font-weight: 600; font-size: 18px; }
+.eh-fail { background: rgba(248,81,73,.18); color: #FF7B72; border-radius: 10px; padding: 14px 18px; font-weight: 600; font-size: 18px; }
+.eh-log { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; background: #161B22; border: 1px solid #2B3240;
+          color: #E6E8EB; border-radius: 10px; padding: 14px 16px; line-height: 1.8; }
+.eh-log .err { color: #FF7B72; font-weight: 600; } .eh-log .ok { color: #56D364; font-weight: 600; }
+.eh-howto { background: #161B22; border: 1px solid #2B3240; border-radius: 10px; padding: 14px 18px; font-size: 16px; color: #C9D1D9; margin-bottom: 14px; }
+.eh-howto b { color: #F0F2F5; }
 </style>
 """
 
@@ -174,7 +174,7 @@ def chips(items) -> str:
     return "".join(f'<span class="eh-chip">{esc(i)}</span>' for i in (items or []))
 
 
-AVATAR_COLORS = ["#108A00", "#1D4ED8", "#0E7490", "#B45309", "#7C3AED", "#BE185D", "#0B6B00", "#334155"]
+AVATAR_COLORS = ["#2EA043", "#1F6FEB", "#0E7490", "#B45309", "#8957E5", "#BF4B8A", "#238636", "#57606A"]
 
 
 def avatar(name: str, size: int = 40) -> str:
@@ -260,17 +260,17 @@ def show_flash() -> None:
 def _template() -> go.layout.Template:
     t = go.layout.Template()
     t.layout = go.Layout(
-        font=dict(family="Inter, system-ui, sans-serif", size=15, color="#343A40"),
+        font=dict(family="Inter, system-ui, sans-serif", size=15, color="#C9D1D9"),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         margin=dict(l=8, r=8, t=76, b=8),
-        xaxis=dict(showgrid=False, linecolor="#D9DEE3", ticks="", zeroline=False),
-        yaxis=dict(gridcolor="#EEF0F2", zeroline=False, ticks=""),
+        xaxis=dict(showgrid=False, linecolor="#30363D", ticks="", zeroline=False),
+        yaxis=dict(gridcolor="#21262D", zeroline=False, ticks=""),
         legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="left", x=0, title=None, font=dict(size=14.5)),
-        hoverlabel=dict(bgcolor="#1F2328", font_color="#FFFFFF", bordercolor="#1F2328", font_size=15),
-        title=dict(font=dict(size=18, color="#1F2328"), x=0, xanchor="left", y=0.97, yanchor="top", yref="container", pad=dict(l=8)),
+        hoverlabel=dict(bgcolor="#F0F2F5", font_color="#0E1117", bordercolor="#F0F2F5", font_size=15),
+        title=dict(font=dict(size=18, color="#F0F2F5"), x=0, xanchor="left", y=0.97, yanchor="top", yref="container", pad=dict(l=8)),
     )
     return t
 
 
 pio.templates["escrowhub"] = _template()
-pio.templates.default = "plotly_white+escrowhub"
+pio.templates.default = "plotly_dark+escrowhub"

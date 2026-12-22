@@ -22,21 +22,17 @@ def render() -> None:
                              coalesce(sum(m.amount) FILTER (WHERE d.status = 'open'), 0) AS at_stake
                       FROM dispute d JOIN milestone m USING (milestone_id)""", {"u": uid})
     ui.kpi_row([
-        ui.kpi("Assigned to you", f"{stats['open_mine']:,}", "Open disputes", "⚖️", "#FEF3C7"),
-        ui.kpi("Open on platform", f"{stats['open_all']:,}", "Across all arbitrators", "📂", "#E0F2FE"),
-        ui.kpi("Money at stake", ui.short_money(stats["at_stake"]), "Locked in disputed milestones", "🔒", "#FEE2E2"),
-        ui.kpi("You resolved", f"{stats['done_mine']:,}", "All time", "✅", "#DCFCE7"),
+        ui.kpi("Waiting for you", f"{stats['open_mine']:,}", "Open disputes assigned to you"),
+        ui.kpi("Money at stake", ui.short_money(stats["at_stake"]), "Locked in all open disputes"),
+        ui.kpi("You resolved", f"{stats['done_mine']:,}", "All time"),
     ])
     st.write("")
 
-    c1, c2 = st.columns([2, 2], vertical_alignment="bottom")
-    scope = c1.segmented_control("Show", ["Assigned to me", "All open", "Resolved"], default="Assigned to me")
+    scope = st.segmented_control("Show", ["Assigned to me", "Resolved"], default="Assigned to me")
     cond = {"Assigned to me": "status = 'open' AND arbitrator_id = %(u)s",
-            "All open": "status = 'open'",
             "Resolved": "status = 'resolved'"}[scope or "Assigned to me"]
     order = "resolved_at DESC" if scope == "Resolved" else "(raised_by IN (SELECT user_id FROM client WHERE email LIKE '%%@escrow.demo')) DESC, opened_at DESC"
     rows = db.df(f"SELECT * FROM v_dispute_queue WHERE {cond} ORDER BY {order} LIMIT 10", {"u": uid})
-    c2.caption("Showing up to 10 · newest first")
 
     if rows.empty:
         ui.empty("Nothing to review. Nice.", "🎉")

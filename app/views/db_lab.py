@@ -17,7 +17,7 @@ def _concurrency() -> None:
     ui.howto("<b>What it shows:</b> 50 people press “Approve &amp; pay” on the same milestone at the same moment. "
              "The freelancer must be paid exactly once.<br><b>How to use:</b> press <b>Run the test</b>. "
              "A green PASS means 1 payment went through and the other 49 were blocked.")
-    n = st.slider("How many people press at once", 2, 100, 50)
+    n = 50
     if st.button("Run the test", type="primary"):
         with st.spinner(f"Firing {n} release requests at once ..."):
             r = escrow_lab.run_parallel_release(db.dsn(), n)
@@ -36,7 +36,7 @@ def _concurrency() -> None:
     ])
     timeline = sorted(r.timeline)
     fig = go.Figure()
-    for outcome, color, name in (("released", "#00b894", "Released"), ("blocked", "#257de0", "Blocked")):
+    for outcome, color, name in (("released", "#00a888", "Released"), ("blocked", "#338ced", "Blocked")):
         pts = [t for t in timeline if t[2] == outcome]
         fig.add_trace(go.Bar(x=[p[0] for p in pts], y=[p[1] for p in pts], name=name, marker=dict(color=color, cornerradius=3),
                              hovertemplate="Request %{x}<br>%{y:.1f} ms<extra>" + name + "</extra>"))
@@ -109,11 +109,6 @@ def _tuning() -> None:
             st.code(pb)
         with p2.expander("After plan"):
             st.code(pa)
-    bench = ROOT / "docs" / "benchmark_results.md"
-    if bench.exists():
-        with st.expander("Saved results from tests/benchmark_queries.py"):
-            text = bench.read_text(encoding="utf-8")
-            st.markdown(text.split("\n## ")[0])
 
 
 def _jobs_integrity() -> None:
@@ -125,13 +120,10 @@ def _jobs_integrity() -> None:
         waiting = db.df("""SELECT count(*) AS n, coalesce(sum(amount),0) AS total FROM milestone
                            WHERE status = 'submitted' AND submitted_at < now() - make_interval(days => 7)""").iloc[0]
         st.markdown(f"**{int(waiting.n):,}** milestones ({ui.short_money(waiting.total)}) are overdue by more than 7 days.")
-        days = st.number_input("Days without response", 1, 60, 7)
-        if st.button("Run auto-release now", type="primary"):
+        days = 7
+        if st.button("Run auto-release (7 days)", type="primary"):
             ok, n = db.call("CALL sp_auto_release_overdue(%s, NULL)", (int(days),))
             st.success(f"Released {n:,} milestone(s)") if ok else st.error(n)
-        runs = db.df("SELECT run_id, started_at, finished_at, processed FROM job_run ORDER BY run_id DESC LIMIT 5")
-        if not runs.empty:
-            st.dataframe(runs, hide_index=True, width="stretch")
     with c2, st.container(border=True):
         st.markdown("#### Money check")
         st.caption("Checks every milestone: money in = money paid out + refunded + still held. "

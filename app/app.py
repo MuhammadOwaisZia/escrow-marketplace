@@ -84,20 +84,7 @@ labels = {int(r.user_id): r.full_name for r in users.itertuples()}  # role is sh
 with st.sidebar:
     if "uid" not in st.session_state:
         st.session_state.uid = int(users.user_id.iloc[0])
-    options = list(labels)
-    if st.session_state.uid not in labels:
-        options.append(st.session_state.uid)
-    st.selectbox("Signed in as", options, key="uid",
-                 format_func=lambda u: labels.get(u, f"User #{u}"))
-    with st.expander("Sign in as any user ID"):
-        other = st.number_input("User ID", min_value=1, step=1, value=None, label_visibility="collapsed",
-                                placeholder="e.g. 5012")
-        if st.button("Switch", width="stretch") and other:
-            if load_user(int(other)):
-                st.session_state.uid = int(other)
-                st.rerun()
-            else:
-                st.error("No user with that ID")
+    st.selectbox("Signed in as", list(labels), key="uid", format_func=lambda u: labels.get(u, f"User #{u}"))
 
 user = load_user(st.session_state.uid)
 if user is None:
@@ -134,10 +121,10 @@ P = {
     "lab":      st.Page(db_lab.render, title="DB Lab", icon=":material/science:", url_path="lab"),
 }
 menus = {
-    "client":     {"Marketplace": ["overview", "my_jobs", "board", "wallet"], "Database": ["lab"]},
+    "client":     {"Marketplace": ["overview", "my_jobs", "wallet"], "Database": ["lab"]},
     "freelancer": {"Marketplace": ["overview", "board", "my_work", "wallet"], "Database": ["lab"]},
-    "arbitrator": {"Marketplace": ["overview", "disputes", "board"], "Oversight": ["audit"], "Database": ["lab"]},
-    "admin":      {"Marketplace": ["overview", "board", "disputes"], "Oversight": ["audit"], "Database": ["lab"]},
+    "arbitrator": {"Marketplace": ["overview", "disputes"], "Oversight": ["audit"], "Database": ["lab"]},
+    "admin":      {"Marketplace": ["overview", "disputes"], "Oversight": ["audit"], "Database": ["lab"]},
 }[role]
 nav = st.navigation({section: [P[k] for k in keys] for section, keys in menus.items()})
 ui.show_flash()

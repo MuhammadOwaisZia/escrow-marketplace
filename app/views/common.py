@@ -44,7 +44,7 @@ def milestone_row(m, user: dict, side: str) -> None:
     with st.container(border=True):
         a, b, c = st.columns([2, 3, 1.3], vertical_alignment="center")
         due = f"due {m.due_date:%d %b}" if m.due_date is not None else ""
-        a.markdown(f'<div style="font-weight:700;color:#0F172A">{ui.esc(m.title)}</div>'
+        a.markdown(f'<div style="font-weight:600;font-size:18px;color:#F0F2F5">{ui.esc(m.title)}</div>'
                    f'<div class="eh-meta">{ui.money(m.amount)} · {due} · #{m.milestone_id}</div>',
                    unsafe_allow_html=True)
         b.markdown(ui.stepper(m.status), unsafe_allow_html=True)
@@ -58,9 +58,6 @@ def milestone_row(m, user: dict, side: str) -> None:
                 elif m.status == "submitted":
                     if st.button("Approve & pay", key=f"rel{mid}", type="primary", width="stretch"):
                         _act("CALL sp_release_milestone(%s,%s)", (uid, mid), f"{ui.money(m.amount)} released to the freelancer")
-                elif m.status == "funded":
-                    if st.button("Pay now", key=f"rel{mid}", width="stretch"):
-                        _act("CALL sp_release_milestone(%s,%s)", (uid, mid), f"{ui.money(m.amount)} released to the freelancer")
             else:
                 if m.status == "funded":
                     with st.popover("Submit work", width="stretch"):
@@ -73,15 +70,15 @@ def milestone_row(m, user: dict, side: str) -> None:
                 elif m.status == "submitted":
                     st.caption("Waiting for approval")
 
-            if m.status in ("funded", "submitted"):
-                with st.popover("Other actions", width="stretch"):
-                    if side == "client" and m.status == "funded":
-                        with st.form(f"ref{mid}", border=False):
-                            st.markdown("**Cancel and refund**")
-                            reason = st.text_input("Reason", "No longer needed")
-                            if st.form_submit_button("Refund to my wallet", width="stretch"):
-                                _act("CALL sp_refund_milestone(%s,%s,%s)", (uid, mid, reason), f"{ui.money(m.amount)} refunded to your wallet")
-                        st.divider()
+            if side == "client" and m.status == "funded":
+                st.caption("Waiting for the freelancer to deliver")
+                with st.popover("Cancel & refund", width="stretch"):
+                    with st.form(f"ref{mid}", border=False):
+                        reason = st.text_input("Reason", "No longer needed")
+                        if st.form_submit_button("Refund to my wallet", type="primary", width="stretch"):
+                            _act("CALL sp_refund_milestone(%s,%s,%s)", (uid, mid, reason), f"{ui.money(m.amount)} refunded to your wallet")
+            if m.status == "submitted":
+                with st.popover("Report a problem", width="stretch"):
                     _dispute_form(user, m)
             if m.status == "disputed":
                 st.caption("An arbitrator is reviewing this")

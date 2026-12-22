@@ -3,5 +3,5 @@
   <rect x="0" y="2" width="36" height="36" rx="10" fill="url(#g)"/>
   <path d="M18 9 L27 12.5 V20 C27 25.5 23.2 29.6 18 31.5 C12.8 29.6 9 25.5 9 20 V12.5 Z" fill="#fff" opacity=".95"/>
   <path d="M14 20.2 L17 23.2 L22.5 17.2" stroke="#108A00" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="46" y="27" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="20" font-weight="800" fill="#1F2328" letter-spacing="-0.4">EscrowHub</text>
+  <text x="46" y="27" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="20" font-weight="800" fill="#E6E8EB" letter-spacing="-0.4">EscrowHub</text>
 </svg>

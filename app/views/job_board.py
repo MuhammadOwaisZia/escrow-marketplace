@@ -68,18 +68,14 @@ def render() -> None:
     def reset_page():
         st.session_state.board_page = 0
 
-    c1, c2, c3 = st.columns([1.3, 1.5, 0.9])
+    c1, c2 = st.columns([1.2, 1.5])
     kw = c1.text_input("Search", placeholder="e.g. dashboard, API, logo", on_change=reset_page)
     default_sk = []
     if is_freelancer:
         mine = db.scalar("SELECT skills FROM freelancer WHERE user_id = %s", (user["user_id"],)) or []
         default_sk = [s for s in mine if s in SKILLS][:1]
     sk = c2.multiselect("Skills", SKILLS, default=default_sk, on_change=reset_page)
-    sort = c3.selectbox("Sort by", ["Newest", "Highest budget", "Fewest bids"], on_change=reset_page)
-    with st.expander("More filters"):
-        f1, f2 = st.columns(2)
-        cat = f1.selectbox("Category", ["All categories", *CATEGORIES], on_change=reset_page)
-        budget = f2.slider("Budget (USD)", 0, 5000, (0, 5000), step=50, on_change=reset_page)
+    sort, cat, budget = "Newest", "All categories", (0, 1_000_000)
 
     page = st.session_state.board_page
     jobs, ms = _search(kw.strip(), sk, cat, budget, sort, page)

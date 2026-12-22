@@ -44,11 +44,9 @@ def render() -> None:
               "Oversight")
 
     tables = ["All", "deposit", "release_payment", "refund", "milestone", "dispute", "job", "bid", "client", "freelancer"]
-    c1, c2, c3, c4 = st.columns([1.2, 1, 1, 1])
-    table = c1.selectbox("Table", tables)
-    action = c2.selectbox("Action", ["All", "INSERT", "UPDATE", "DELETE"])
-    who = c3.number_input("By user ID", min_value=0, step=1, value=None, placeholder="anyone")
-    record = c4.number_input("Record ID", min_value=0, step=1, value=None, placeholder="any")
+    c1, _ = st.columns([1, 2])
+    table = c1.selectbox("Show changes to", tables, format_func=lambda t: "Everything" if t == "All" else t)
+    action, who, record = "All", None, None
 
     where, params = ["true"], {}
     if table != "All":
