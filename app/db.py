@@ -104,6 +104,15 @@ def call(sql: str, params=None) -> tuple[bool, object]:
         return False, msg
 
 
+SCHEMA_VERSION = 2   # must match the INSERT at the end of sql/01_schema.sql
+
+
+def schema_version() -> int:
+    """Version of the database schema; 1 for databases built before versioning existed."""
+    has = scalar("SELECT to_regclass('escrow.schema_info') IS NOT NULL")
+    return scalar("SELECT max(version) FROM escrow.schema_info") if has else 1
+
+
 def check_connection() -> str | None:
     try:
         scalar("SELECT 1 FROM escrow.job LIMIT 1")

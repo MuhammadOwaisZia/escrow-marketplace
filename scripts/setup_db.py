@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
-import os
 import sys
 import time
 from pathlib import Path
@@ -22,8 +21,10 @@ from pathlib import Path
 import psycopg2
 from psycopg2.extensions import make_dsn, parse_dsn
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pgtools import default_dsn, describe_dsn_source, safe_dsn  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DSN = os.environ.get("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/escrow")
 
 
 def ensure_database(dsn: str) -> None:
@@ -50,11 +51,20 @@ def run_sql(conn, path: Path) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--dsn", default=DEFAULT_DSN)
+    ap.add_argument("--dsn", default=None, help="connection string; default: the same one the app uses (secrets.toml)")
     ap.add_argument("--scale", type=float, default=1.0, help="data size, 1.0 = about 540,000 rows")
     args = ap.parse_args()
+    if args.dsn is None:
+        args.dsn = default_dsn()
+        print(f"Connection from {describe_dsn_source()}: {safe_dsn(args.dsn)}")
 
-    ensure_database(args.dsn)
+    try:
+        ensure_database(args.dsn)
+    except psycopg2.OperationalError as e:
+        msg = str(e).strip().splitlines()[-1]
+        raise SystemExit(f"\nCould not connect to PostgreSQL: {msg}\n"
+                         "Check the password in app\\.streamlit\\secrets.toml, or pass it directly:\n"
+                         '  python scripts\\setup_db.py --dsn "postgresql://postgres:YOUR_PASSWORD@localhost:5432/escrow"')
     conn = psycopg2.connect(args.dsn)
     print("Schema, procedures, triggers, jobs, views and roles:")
     for name in ("01_schema.sql", "02_procedures.sql", "03_triggers.sql", "04_jobs.sql", "05_views_roles.sql"):

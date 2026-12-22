@@ -203,3 +203,14 @@ CREATE TABLE audit_log (
     txid        bigint      NOT NULL DEFAULT txid_current(),
     changed_at  timestamptz NOT NULL DEFAULT clock_timestamp()
 );
+
+-- ---------------------------------------------------------------------
+-- Schema version. The app checks it on start and asks you to re-run
+-- scripts/setup_db.py when the database is older than the code.
+--   1 = first release   2 = bid.message, new demo users
+-- ---------------------------------------------------------------------
+CREATE TABLE schema_info (
+    version  integer     NOT NULL,
+    built_at timestamptz NOT NULL DEFAULT now()
+);
+INSERT INTO schema_info (version) VALUES (2);

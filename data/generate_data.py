@@ -14,12 +14,14 @@ jobs in every escrow state and a filled audit log.
 from __future__ import annotations
 
 import argparse
-import os
+import sys
+from pathlib import Path
 import time
 
 import psycopg2
 
-DEFAULT_DSN = os.environ.get("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/escrow")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from pgtools import default_dsn  # noqa: E402  (same connection as the app: secrets.toml)
 
 SKILLS = [
     "Python", "SQL", "PostgreSQL", "React", "Node.js", "Django", "Flutter", "UI/UX", "Figma",
@@ -288,7 +290,7 @@ def demo_story(cur, u: dict[str, int]) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--dsn", default=DEFAULT_DSN)
+    ap.add_argument("--dsn", default=default_dsn())
     ap.add_argument("--scale", type=float, default=1.0, help="1.0 = about 450,000 rows")
     args = ap.parse_args()
 

@@ -38,6 +38,20 @@ The app is looking for: `{db.dsn()}`
 """)
     st.stop()
 
+if db.schema_version() < db.SCHEMA_VERSION:
+    ui.header("Your database needs updating",
+              "The app was updated, but the database still has the old tables. Rebuild it once and reload this page.")
+    st.markdown("""
+1. Stop the app in the terminal with **Ctrl+C**.
+2. Go to the project folder and rebuild (about 10 seconds; it uses the password from `secrets.toml`):
+""")
+    st.code(f'cd "{Path(__file__).resolve().parents[1]}"\npython scripts\\setup_db.py', language="powershell")
+    st.markdown("""
+3. Start the app again: `cd app` then `streamlit run app.py`.
+4. Take a fresh backup: `python scripts\\backup_db.py`.
+""")
+    st.stop()
+
 
 # ---------------------------------------------------------------------------
 # Sign in (demo: pick a user)

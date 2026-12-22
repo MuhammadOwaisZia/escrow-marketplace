@@ -24,7 +24,22 @@ def read_app_dsn() -> str | None:
 
 
 def default_dsn() -> str:
+    """Same connection as the app: DATABASE_URL, else app/.streamlit/secrets.toml, else a local default."""
     return os.environ.get("DATABASE_URL") or read_app_dsn() or "postgresql://postgres:postgres@localhost:5432/escrow"
+
+
+def describe_dsn_source() -> str:
+    if os.environ.get("DATABASE_URL"):
+        return "the DATABASE_URL environment variable"
+    if read_app_dsn():
+        return r"app\.streamlit\secrets.toml"
+    return "the built-in default (postgres / postgres) - no secrets.toml found"
+
+
+def safe_dsn(dsn: str) -> str:
+    """The connection string with the password hidden, for printing."""
+    p = parse_dsn(dsn)
+    return f"user {p.get('user', 'postgres')} on {p.get('host', 'localhost')}:{p.get('port', 5432)}, database {p.get('dbname', 'escrow')}"
 
 
 def find_tool(name: str, pg_bin: str | None = None) -> str:
