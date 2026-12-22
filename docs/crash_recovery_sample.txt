@@ -1,0 +1,24 @@
+[1] CHECKPOINT done. Run tag: CRASH-e131c2
+    committed 5 funded milestones [84373, 84374, 84375, 84376, 84377]; wallet = 6641.06
+[2] open transaction funded milestone 84378 and added 999,999 to the wallet (not committed)
+[3] CRASH: pg_ctl stop -m immediate
+waiting for server to shut down.... done
+server stopped
+[4] restarting the server ...
+waiting for server to start.... done
+server started
+[5] after recovery
+    committed jobs found      : 5 / 5
+    committed deposits found  : 5 / 5
+    uncommitted job found     : 0 (should be 0)
+    wallet balance            : 6641.06 (expected 6641.06)
+    escrow integrity problems : 0
+    RESULT                    : PASS
+
+Server log (recovery lines):
+    2026-12-22 11:27:42.851 UTC [4048] LOG:  database system was not properly shut down; automatic recovery in progress
+    2026-12-22 11:27:42.852 UTC [4048] LOG:  redo starts at 0/42FB0A30
+    2026-12-22 11:27:42.852 UTC [4048] LOG:  redo done at 0/42FCCD80 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+    2026-12-22 11:27:42.857 UTC [4046] LOG:  checkpoint starting: end-of-recovery immediate wait
+    2026-12-22 11:27:42.863 UTC [4046] LOG:  checkpoint complete: wrote 38 buffers (0.2%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.005 s, total=0.006 s; sync files=33, longest=0.002 s, average=0.001 s; distance=112 kB, estimate=112 kB; lsn=0/42FCCDA8, redo lsn=0/42FCCDA8
+    2026-12-22 11:27:42.865 UTC [4045] LOG:  database system is ready to accept connections
