@@ -14,26 +14,25 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _concurrency() -> None:
-    st.markdown("##### 50 parallel releases on one milestone")
-    st.caption("Creates a fresh funded and delivered milestone, opens N connections, lines them up on a barrier and "
-               "fires `CALL sp_release_milestone(...)` from all of them at the same instant.")
-    n = st.slider("Parallel requests", 2, 100, 50)
-    if st.button("Run the double-release test", type="primary"):
+    ui.howto("<b>What it shows:</b> 50 people press “Approve &amp; pay” on the same milestone at the same moment. "
+             "The freelancer must be paid exactly once.<br><b>How to use:</b> press <b>Run the test</b>. "
+             "A green PASS means 1 payment went through and the other 49 were blocked.")
+    n = st.slider("How many people press at once", 2, 100, 50)
+    if st.button("Run the test", type="primary"):
         with st.spinner(f"Firing {n} release requests at once ..."):
             r = escrow_lab.run_parallel_release(db.dsn(), n)
         st.session_state.lab_release = r
     r = st.session_state.get("lab_release")
     if not r:
         return
-    st.markdown(f'<div class="{"eh-pass" if r.passed else "eh-fail"}">'
-                f'{"✅ PASS" if r.passed else "❌ FAIL"} · {r.attempts} requests → {r.succeeded} release, '
-                f'{r.blocked} blocked · milestone #{r.milestone_id}</div>', unsafe_allow_html=True)
+    verdict = (f"✅ PASS: the freelancer was paid once, and {r.blocked} duplicate payments were blocked"
+               if r.passed else f"❌ FAIL: {r.succeeded} payments went through")
+    st.markdown(f'<div class="{"eh-pass" if r.passed else "eh-fail"}">{verdict}</div>', unsafe_allow_html=True)
     st.write("")
     ui.kpi_row([
-        ui.kpi("Successful releases", str(r.succeeded), "Must be exactly 1", "💸", "#DCFCE7"),
-        ui.kpi("Blocked double releases", str(r.blocked), "Refused after waiting for the lock", "🛑", "#FEE2E2"),
-        ui.kpi("release_payment rows", str(r.release_rows), "Unique index backs this up", "🧾", "#EEF2FF"),
-        ui.kpi("Wallet change", ui.money(r.wallet_delta), f"Milestone was {ui.money(r.amount)}", "👛", "#E0F2FE"),
+        ui.kpi("Payments made", str(r.succeeded), "Must be exactly 1"),
+        ui.kpi("Blocked", str(r.blocked), "Refused: already paid"),
+        ui.kpi("Freelancer received", ui.money(r.wallet_delta), f"Milestone was {ui.money(r.amount)}"),
     ])
     timeline = sorted(r.timeline)
     fig = go.Figure()
@@ -41,16 +40,17 @@ def _concurrency() -> None:
         pts = [t for t in timeline if t[2] == outcome]
         fig.add_trace(go.Bar(x=[p[0] for p in pts], y=[p[1] for p in pts], name=name, marker=dict(color=color, cornerradius=3),
                              hovertemplate="Request %{x}<br>%{y:.1f} ms<extra>" + name + "</extra>"))
-    fig.update_layout(title="Time each request took (blocked ones waited for the row lock)", height=300,
+    fig.update_layout(title="How long each request took (blocked ones waited for the lock)", height=300,
                       xaxis_title="Request", yaxis_title="ms", bargap=0.25)
     st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
-    st.caption(f"Audit log entries for this release: {r.audit_rows} (the release row and the milestone status change).")
+    st.caption(f"Milestone #{r.milestone_id} · {r.release_rows} payment row in the database · "
+               f"{r.audit_rows} audit log entries for it")
 
 
 def _deadlock() -> None:
-    st.markdown("##### Deadlock detection and retry")
-    st.caption("T1 locks wallet A then B, T2 locks B then A. PostgreSQL detects the cycle (error 40P01), rolls one "
-               "back, and it retries in a fixed order. The real procedures always lock in a fixed order, so they never hit this.")
+    ui.howto("<b>What it shows:</b> two transactions each lock one wallet and then wait for the other's wallet, so "
+             "neither can continue (a deadlock). PostgreSQL notices, cancels one of them, and it retries safely."
+             "<br><b>How to use:</b> press <b>Run the deadlock demo</b> and read the log from top to bottom.")
     if st.button("Run the deadlock demo", type="primary"):
         with st.spinner("Two transactions are about to collide ..."):
             st.session_state.lab_deadlock = escrow_lab.run_deadlock_demo(db.dsn())
@@ -61,9 +61,9 @@ def _deadlock() -> None:
 
 
 def _mvcc() -> None:
-    st.markdown("##### MVCC snapshot isolation")
-    st.caption("A REPEATABLE READ transaction keeps reading the row version (xmin) it first saw, even after another "
-               "session commits a change.")
+    ui.howto("<b>What it shows:</b> a reader in REPEATABLE READ keeps seeing the old wallet balance even after a "
+             "writer adds $100 and commits, because PostgreSQL keeps row versions (MVCC). A new transaction sees the new value."
+             "<br><b>How to use:</b> press <b>Run the MVCC demo</b>.")
     if st.button("Run the MVCC demo", type="primary"):
         st.session_state.lab_mvcc = escrow_lab.run_mvcc_demo(db.dsn())
     rows = st.session_state.get("lab_mvcc")
@@ -78,19 +78,21 @@ def _mvcc() -> None:
 
 
 def _tuning() -> None:
-    st.markdown("##### Query tuning with EXPLAIN ANALYZE")
+    ui.howto("<b>What it shows:</b> how much faster three key queries got after adding indexes and rewriting one of them, "
+             "measured with EXPLAIN ANALYZE.<br><b>How to use:</b> pick a query, then press <b>Run EXPLAIN ANALYZE now</b>.")
     name = st.segmented_control("Query", list(escrow_lab.QUERIES), default="Job search")
     if not name:
         return
     q = escrow_lab.QUERIES[name]
-    st.caption(q["about"] + " **What was done:** " + q["fix"])
-    a, b = st.columns(2)
-    a.markdown("**Before**")
-    a.code(q["before"], language="sql", wrap_lines=True)
-    b.markdown("**After**")
-    b.code(q["after"], language="sql", wrap_lines=True)
-    st.caption("“Before” runs inside a transaction that drops the tuning indexes and is then rolled back "
-               "(DDL is transactional in PostgreSQL), so nothing is changed permanently.")
+    st.markdown(f"**{q['about']}**  \nWhat we did: {q['fix']}")
+    with st.expander("See the SQL"):
+        a, b = st.columns(2)
+        a.markdown("**Before**")
+        a.code(q["before"], language="sql", wrap_lines=True)
+        b.markdown("**After**")
+        b.code(q["after"], language="sql", wrap_lines=True)
+        st.caption("“Before” runs inside a transaction that drops the indexes and is then rolled back "
+                   "(DDL is transactional in PostgreSQL), so nothing is changed permanently.")
     if st.button("Run EXPLAIN ANALYZE now", type="primary"):
         with st.spinner("Running each version 3 times ..."):
             st.session_state.lab_tune = (name, escrow_lab.explain_without_indexes(db.dsn(), q["before"], 3),
@@ -99,9 +101,9 @@ def _tuning() -> None:
     if res and res[0] == name:
         _, (tb, pb), (ta, pa) = res
         c1, c2 = st.columns(2)
-        ui.kpi_row([ui.kpi("Before", f"{tb:.2f} ms", "No tuning indexes", "🐢", "#FFEDD5"),
-                    ui.kpi("After", f"{ta:.2f} ms", "Indexes + rewrite", "⚡", "#DCFCE7"),
-                    ui.kpi("Speed-up", f"{tb / ta:.1f}×" if ta else "–", "Median of 3 runs", "🚀", "#EEF2FF")])
+        ui.kpi_row([ui.kpi("Before", f"{tb:.2f} ms", "Without the indexes"),
+                    ui.kpi("After", f"{ta:.2f} ms", "With indexes and rewrite"),
+                    ui.kpi("Faster by", f"{tb / ta:.1f}×" if ta else "–", "Median of 3 runs")])
         p1, p2 = st.columns(2)
         with p1.expander("Before plan"):
             st.code(pb)
@@ -109,7 +111,7 @@ def _tuning() -> None:
             st.code(pa)
     bench = ROOT / "docs" / "benchmark_results.md"
     if bench.exists():
-        with st.expander("Saved results from tests/benchmark_queries.py", expanded=True):
+        with st.expander("Saved results from tests/benchmark_queries.py"):
             text = bench.read_text(encoding="utf-8")
             st.markdown(text.split("\n## ")[0])
 
@@ -117,9 +119,9 @@ def _tuning() -> None:
 def _jobs_integrity() -> None:
     c1, c2 = st.columns(2)
     with c1, st.container(border=True):
-        st.markdown("##### Auto-release job (cursor)")
-        st.caption("Pays every milestone the client has left unanswered for N days after delivery. "
-                   "Uses an explicit cursor with FOR UPDATE SKIP LOCKED.")
+        st.markdown("#### Auto-release job")
+        st.caption("Pays the freelancer when a client hasn't answered for N days after delivery. "
+                   "Written with a cursor in PL/pgSQL.")
         waiting = db.df("""SELECT count(*) AS n, coalesce(sum(amount),0) AS total FROM milestone
                            WHERE status = 'submitted' AND submitted_at < now() - make_interval(days => 7)""").iloc[0]
         st.markdown(f"**{int(waiting.n):,}** milestones ({ui.short_money(waiting.total)}) are overdue by more than 7 days.")
@@ -131,9 +133,9 @@ def _jobs_integrity() -> None:
         if not runs.empty:
             st.dataframe(runs, hide_index=True, width="stretch")
     with c2, st.container(border=True):
-        st.markdown("##### Escrow integrity check")
-        st.caption("For every milestone: deposits = releases + refunds + money still held. Zero rows means no money "
-                   "was created or lost.")
+        st.markdown("#### Money check")
+        st.caption("Checks every milestone: money in = money paid out + refunded + still held. "
+                   "0 problems means no money was created or lost.")
         if st.button("Check all milestones", type="primary"):
             bad = db.df("SELECT * FROM fn_escrow_integrity()")
             n = db.scalar("SELECT count(*) FROM milestone")
@@ -150,9 +152,8 @@ def _jobs_integrity() -> None:
 
 
 def render() -> None:
-    ui.header("DB Lab", "Run the course experiments against the live database: locking, deadlocks, MVCC, "
-              "query tuning, the cursor job and an integrity check.", "Advanced Databases")
-    tabs = st.tabs(["🔒 Double release", "💥 Deadlock", "🕰️ MVCC", "⚡ Query tuning", "🤖 Jobs & integrity"])
+    ui.header("DB Lab", "The database experiments from the course. Pick a tab and press its button.")
+    tabs = st.tabs(["Double payment", "Deadlock", "MVCC", "Query speed", "Auto-release & money check"])
     with tabs[0]:
         _concurrency()
     with tabs[1]:

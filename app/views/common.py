@@ -59,7 +59,7 @@ def milestone_row(m, user: dict, side: str) -> None:
                     if st.button("Approve & pay", key=f"rel{mid}", type="primary", width="stretch"):
                         _act("CALL sp_release_milestone(%s,%s)", (uid, mid), f"{ui.money(m.amount)} released to the freelancer")
                 elif m.status == "funded":
-                    if st.button("Release early", key=f"rel{mid}", width="stretch"):
+                    if st.button("Pay now", key=f"rel{mid}", width="stretch"):
                         _act("CALL sp_release_milestone(%s,%s)", (uid, mid), f"{ui.money(m.amount)} released to the freelancer")
             else:
                 if m.status == "funded":
@@ -74,7 +74,7 @@ def milestone_row(m, user: dict, side: str) -> None:
                     st.caption("Waiting for approval")
 
             if m.status in ("funded", "submitted"):
-                with st.popover("More", width="stretch"):
+                with st.popover("Other actions", width="stretch"):
                     if side == "client" and m.status == "funded":
                         with st.form(f"ref{mid}", border=False):
                             st.markdown("**Cancel and refund**")

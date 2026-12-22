@@ -16,10 +16,9 @@ def render() -> None:
 
     l, r = st.columns([1.2, 1])
     with l:
-        st.markdown(f'<div class="eh-wallet" style="padding:22px 24px"><div class="t">Available balance</div>'
-                    f'<div class="v" style="font-size:38px">{ui.money(user["wallet_balance"])}</div>'
-                    f'<div class="t" style="text-transform:none;letter-spacing:0;font-weight:500;margin-top:6px">'
-                    f'{ui.esc(user["full_name"])} · user #{uid}</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="eh-wallet" style="padding:24px 26px;margin-top:0"><div class="t">Available balance</div>'
+                    f'<div class="v" style="font-size:40px">{ui.money(user["wallet_balance"])}</div>'
+                    f'<div class="h">{ui.esc(user["full_name"])} · user #{uid}</div></div>', unsafe_allow_html=True)
     with r, st.container(border=True):
         st.markdown("**Add funds**")
         st.caption("Simulates a card or bank top-up.")

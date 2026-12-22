@@ -4,7 +4,7 @@ Before the presentation: run `python scripts/setup_db.py …` so the data is fre
 
 ## 1. The marketplace (2 min)
 1. Signed in as **Muhammad Owais Zia** → **Overview**: money held in escrow, paid out, refunded; charts come straight from the `payment` inheritance parent (`tableoid::regclass` tells deposit / release / refund apart).
-2. **My jobs → Hiring**: "Design a brand identity" has proposals. Click **Hire** on Hira. (`sp_accept_bid` locks the job row; the other bids become rejected.)
+2. **My jobs → Hiring**: "Design a brand identity" has bids. Click **Hire** on Hira. (`sp_accept_bid` locks the job row; the other bids become rejected.)
 
 ## 2. Client funds escrow, freelancer delivers, safe release (3 min)
 1. On the hired job click **＋ Add milestone**, keep **Fund it now** ticked. Wallet in the sidebar drops, "held in escrow" rises.
@@ -18,7 +18,7 @@ Before the presentation: run `python scripts/setup_db.py …` so the data is fre
 3. Optional: **Deadlock** and **MVCC** tabs.
 
 ## 4. Disputes (1 min)
-1. **Sara Malik** → **Disputes**: Omar's complaint about Hira's Shopify theme, with evidence. Choose **Refund the client**, **Resolve**.
+1. **Sara Malik** → **Disputes**: Munis's complaint about Hira's Shopify theme, with evidence. Choose **Refund the client**, **Resolve**.
 
 ## 5. Query tuning (1 min)
 1. **DB Lab → Query tuning**: run each query. "Before" drops the indexes inside a transaction that is rolled back, so it is safe to run live.

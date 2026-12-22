@@ -32,7 +32,7 @@ def post_job_dialog(user: dict) -> None:
 
 
 def _bids(job_id: int):
-    return db.df("""SELECT b.bid_id, b.amount, b.proposal, b.status::text AS status, b.created_at,
+    return db.df("""SELECT b.bid_id, b.amount, b.message, b.status::text AS status, b.created_at,
                            f.user_id, f.full_name, f.rating, f.hourly_rate, f.headline, f.skills,
                            (SELECT count(*) FROM release_payment r WHERE r.freelancer_id = f.user_id) AS jobs_paid
                     FROM bid b JOIN freelancer f ON f.user_id = b.freelancer_id
@@ -51,9 +51,9 @@ def _job_header(job) -> None:
 def _hiring(user: dict, job) -> None:
     bids = _bids(int(job.job_id))
     pending = bids[bids.status == "pending"]
-    st.markdown(f"**{len(pending)} proposal{'s' if len(pending) != 1 else ''}**")
+    st.markdown(f"**{len(pending)} bid{'s' if len(pending) != 1 else ''}** · press **Hire** on the one you want")
     if pending.empty:
-        st.caption("No proposals yet. Freelancers see this job on the job board.")
+        st.caption("No bids yet. Freelancers can see this job on the job board.")
     for b in pending.head(6).itertuples():
         with st.container(border=True):
             c1, c2, c3 = st.columns([2.4, 1, 1], vertical_alignment="center")
@@ -67,10 +67,10 @@ def _hiring(user: dict, job) -> None:
                     st.rerun()
                 else:
                     st.error(res)
-            if b.proposal:
-                st.markdown(f'<div class="eh-quote">{ui.esc(b.proposal)}</div>', unsafe_allow_html=True)
+            if b.message:
+                st.markdown(f'<div class="eh-quote">{ui.esc(b.message)}</div>', unsafe_allow_html=True)
     if len(pending) > 6:
-        st.caption(f"+ {len(pending) - 6} more proposals")
+        st.caption(f"+ {len(pending) - 6} more bids")
 
 
 def _contract(user: dict, job, ms) -> None:
@@ -116,21 +116,21 @@ def render() -> None:
         return
     h, b = st.columns([4, 1], vertical_alignment="bottom")
     with h:
-        ui.header("My jobs", "Hire freelancers, fund milestones into escrow and pay when the work is approved.", "Client")
+        ui.header("My jobs", "Hire a freelancer, fund a milestone, and pay when the work is done.")
     if b.button("＋ Post a job", type="primary", width="stretch"):
         post_job_dialog(user)
 
     jobs = db.df("""SELECT job_id, title, category, required_skills, budget, status::text AS status, posted_at, freelancer_id
                     FROM job WHERE client_id = %s ORDER BY posted_at DESC LIMIT 200""", (user["user_id"],))
     if jobs.empty:
-        ui.empty("You haven't posted a job yet. Post one and freelancers can start sending proposals.", "📝")
+        ui.empty("You haven't posted a job yet. Post one and freelancers can start bidding.", "📝")
         return
 
     ms = milestones_for([int(x) for x in jobs.job_id])
     groups = {"In progress": jobs[jobs.status == "in_progress"],
               "Hiring": jobs[jobs.status == "open"],
               "Completed": jobs[jobs.status.isin(["completed", "cancelled"])]}
-    tabs = st.tabs([f"{k}  ({len(v)})" for k, v in groups.items()])
+    tabs = st.tabs([f"{k} ({len(v)})" for k, v in groups.items()])
     for tab, (name, group) in zip(tabs, groups.items()):
         with tab:
             if group.empty:

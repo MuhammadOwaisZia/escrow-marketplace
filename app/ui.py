@@ -9,135 +9,122 @@ import plotly.io as pio
 import streamlit as st
 
 # --------------------------------------------------------------------------
-# Colours
+# Colours: clean and light, one green accent
 # --------------------------------------------------------------------------
-PRIMARY = "#4F46E5"
-INK = "#0F172A"
-MUTED = "#64748B"
+PRIMARY = "#108A00"
+INK = "#1F2328"
+MUTED = "#5E6670"
 # Chart series (validated categorical order: blue, orange, aqua)
 SERIES = {"deposit": "#257de0", "refund": "#f47230", "release": "#00b894"}
 
 STATUS_STYLE = {
     # escrow / milestone
-    "pending":     ("#F1F5F9", "#475569", "Pending"),
-    "funded":      ("#EEF2FF", "#4338CA", "Funded"),
-    "submitted":   ("#FEF3C7", "#92400E", "Submitted"),
-    "released":    ("#DCFCE7", "#166534", "Released"),
-    "refunded":    ("#FFEDD5", "#9A3412", "Refunded"),
-    "disputed":    ("#FEE2E2", "#991B1B", "Disputed"),
+    "pending":     ("#F1F3F5", "#495057", "Not funded"),
+    "funded":      ("#E7F0FF", "#1D4ED8", "Funded"),
+    "submitted":   ("#FFF4DB", "#8A5300", "Delivered"),
+    "released":    ("#E6F4E2", "#0B6B00", "Paid"),
+    "refunded":    ("#FFEBDD", "#9A3412", "Refunded"),
+    "disputed":    ("#FDE7E7", "#A61B1B", "In dispute"),
     # jobs
-    "open":        ("#E0F2FE", "#075985", "Open"),
-    "in_progress": ("#EEF2FF", "#4338CA", "In progress"),
-    "completed":   ("#DCFCE7", "#166534", "Completed"),
-    "cancelled":   ("#F1F5F9", "#475569", "Cancelled"),
+    "open":        ("#E7F0FF", "#1D4ED8", "Open"),
+    "in_progress": ("#E6F4E2", "#0B6B00", "In progress"),
+    "completed":   ("#F1F3F5", "#495057", "Completed"),
+    "cancelled":   ("#F1F3F5", "#495057", "Cancelled"),
     # bids / disputes
-    "accepted":    ("#DCFCE7", "#166534", "Accepted"),
-    "rejected":    ("#F1F5F9", "#64748B", "Rejected"),
-    "withdrawn":   ("#F1F5F9", "#64748B", "Withdrawn"),
-    "resolved":    ("#DCFCE7", "#166534", "Resolved"),
+    "accepted":    ("#E6F4E2", "#0B6B00", "Accepted"),
+    "rejected":    ("#F1F3F5", "#5E6670", "Not chosen"),
+    "withdrawn":   ("#F1F3F5", "#5E6670", "Withdrawn"),
+    "resolved":    ("#E6F4E2", "#0B6B00", "Resolved"),
     # roles
-    "client":      ("#E0F2FE", "#075985", "Client"),
-    "freelancer":  ("#F3E8FF", "#6B21A8", "Freelancer"),
-    "arbitrator":  ("#FEF3C7", "#92400E", "Arbitrator"),
-    "admin":       ("#0F172A", "#FFFFFF", "Admin"),
+    "client":      ("#E7F0FF", "#1D4ED8", "Client"),
+    "freelancer":  ("#E6F4E2", "#0B6B00", "Freelancer"),
+    "arbitrator":  ("#FFF4DB", "#8A5300", "Arbitrator"),
+    "admin":       ("#1F2328", "#FFFFFF", "Admin"),
 }
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 html, body, [class*="css"], .stMarkdown, .stText, button, input, textarea, select {
     font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
 }
-.block-container { padding-top: 2.2rem; padding-bottom: 4rem; max-width: 1240px; }
-h1, h2, h3 { letter-spacing: -0.02em; color: #0F172A; }
-[data-testid="stSidebar"] { background: #0F172A; }
-[data-testid="stSidebar"] * { color: #E2E8F0; }
-[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] { border-radius: 10px; margin: 1px 0; }
-[data-testid="stSidebar"] [data-testid="stSidebarNavLink"]:hover { background: rgba(255,255,255,.06); }
-[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] { background: rgba(99,102,241,.25); }
-[data-testid="stSidebar"] [data-baseweb="select"] > div { background: #1E293B; border-color: #334155; }
-[data-testid="stSidebar"] [data-baseweb="select"] * { color: #F8FAFC !important; }
-[data-testid="stSidebar"] hr { border-color: #1E293B; }
-[data-testid="stSidebarNavSeparator"] { border-color: #1E293B; }
+.block-container { padding-top: 2rem; padding-bottom: 4rem; max-width: 1180px; }
+h1, h2, h3, h4 { color: #1F2328; letter-spacing: -0.01em; }
+p, li, label, .stMarkdown { font-size: 17px; }
+[data-testid="stSidebar"] { border-right: 1px solid #E3E6E8; }
+[data-testid="stSidebarNavLink"] { border-radius: 8px; padding: 6px 10px; }
+[data-testid="stSidebarNavLink"] span { font-size: 16.5px !important; }
+[data-testid="stSidebarNavLink"][aria-current="page"] { background: #E6F4E2; }
+[data-testid="stSidebarNavLink"][aria-current="page"] span { color: #0B6B00 !important; font-weight: 600; }
+[data-testid="stSidebarHeader"] img { height: 2.3rem; max-width: 100%; }
 header[data-testid="stHeader"] { background: transparent; }
+.stButton > button, .stFormSubmitButton > button, [data-testid="stPopover"] button { font-size: 16px; font-weight: 600; min-height: 2.75rem; }
+[data-testid="stCaptionContainer"], .stCaption { font-size: 15px !important; }
+[data-baseweb="tab"] p { font-size: 16.5px !important; }
+[data-testid="stExpander"] summary p { font-size: 16.5px; font-weight: 600; }
 
 /* Cards */
-.eh-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px 20px;
-           box-shadow: 0 1px 2px rgba(15,23,42,.04); }
-.eh-kpi { display: flex; flex-direction: column; gap: 6px; height: 100%; }
-.eh-kpi .label { font-size: 12.5px; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: .04em;
-                 display: flex; align-items: center; gap: 8px; }
-.eh-kpi .icon { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center;
-                justify-content: center; font-size: 15px; }
-.eh-kpi .value { font-size: 28px; font-weight: 800; color: #0F172A; letter-spacing: -0.03em; line-height: 1.1; }
-.eh-kpi .sub { font-size: 13px; color: #64748B; }
+.eh-card { background: #FFFFFF; border: 1px solid #E3E6E8; border-radius: 12px; padding: 18px 20px; }
+.eh-kpi { display: flex; flex-direction: column; gap: 4px; height: 100%; }
+.eh-kpi .label { font-size: 15px; font-weight: 500; color: #5E6670; }
+.eh-kpi .value { font-size: 30px; font-weight: 700; color: #1F2328; line-height: 1.15; }
+.eh-kpi .sub { font-size: 14.5px; color: #5E6670; }
 
 /* Page header */
-.eh-hero { padding: 4px 0 18px 0; }
-.eh-hero .eyebrow { font-size: 12px; font-weight: 700; color: #4F46E5; letter-spacing: .08em; text-transform: uppercase; }
-.eh-hero h1 { font-size: 32px; font-weight: 800; margin: 2px 0 4px 0; padding: 0; }
-.eh-hero p { color: #64748B; font-size: 15.5px; margin: 0; }
+.eh-hero { padding: 0 0 14px 0; }
+.eh-hero h1 { font-size: 34px; font-weight: 700; margin: 0 0 6px 0; padding: 0; }
+.eh-hero p { color: #5E6670; font-size: 18px; margin: 0; }
 
 /* Badges and chips */
-.eh-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
-            line-height: 18px; white-space: nowrap; }
-.eh-chip { display: inline-block; padding: 2px 9px; margin: 2px 4px 2px 0; border-radius: 6px; font-size: 12px;
-           background: #F1F5F9; color: #334155; border: 1px solid #E2E8F0; }
+.eh-badge { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 14px; font-weight: 600;
+            line-height: 20px; white-space: nowrap; }
+.eh-chip { display: inline-block; padding: 3px 11px; margin: 3px 6px 3px 0; border-radius: 999px; font-size: 14px;
+           background: #F1F3F5; color: #343A40; }
 
-/* Job / item cards */
-.eh-item-title { font-size: 17px; font-weight: 700; color: #0F172A; margin: 0 0 2px 0; }
-.eh-meta { color: #64748B; font-size: 13px; }
-.eh-money { font-weight: 800; font-size: 20px; color: #0F172A; letter-spacing: -0.02em; }
-.eh-money small { font-size: 12px; color: #64748B; font-weight: 500; }
+/* Items */
+.eh-item-title { font-size: 20px; font-weight: 600; color: #1F2328; margin: 0 0 4px 0; }
+.eh-meta { color: #5E6670; font-size: 15px; }
+.eh-money { font-weight: 700; font-size: 22px; color: #1F2328; }
 
 /* Escrow stepper */
-.eh-steps { display: flex; align-items: center; gap: 0; margin: 8px 0 4px 0; }
-.eh-step { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #94A3B8; font-weight: 600; white-space: nowrap; }
-.eh-dot { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-          font-size: 11px; background: #F1F5F9; color: #94A3B8; border: 2px solid #E2E8F0; }
-.eh-step.done .eh-dot { background: #4F46E5; border-color: #4F46E5; color: #fff; }
-.eh-step.done { color: #334155; }
-.eh-step.current .eh-dot { background: #fff; border-color: #4F46E5; color: #4F46E5; box-shadow: 0 0 0 4px rgba(79,70,229,.12); }
-.eh-step.current { color: #4F46E5; }
-.eh-step.bad .eh-dot { background: #DC2626; border-color: #DC2626; color: #fff; }
-.eh-step.bad { color: #B91C1C; }
-.eh-step.warn .eh-dot { background: #EA580C; border-color: #EA580C; color: #fff; }
-.eh-step.warn { color: #C2410C; }
-.eh-bar { flex: 1; height: 2px; background: #E2E8F0; margin: 0 8px; min-width: 18px; }
-.eh-bar.done { background: #4F46E5; }
+.eh-steps { display: flex; align-items: center; margin: 6px 0; }
+.eh-step { display: flex; align-items: center; gap: 6px; font-size: 14.5px; color: #8A9199; font-weight: 500; white-space: nowrap; }
+.eh-dot { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+          font-size: 12px; background: #fff; color: #8A9199; border: 2px solid #D9DEE3; }
+.eh-step.done .eh-dot { background: #108A00; border-color: #108A00; color: #fff; }
+.eh-step.done { color: #1F2328; }
+.eh-step.current .eh-dot { border-color: #108A00; color: #108A00; }
+.eh-step.current { color: #0B6B00; font-weight: 600; }
+.eh-step.bad .eh-dot { background: #C62828; border-color: #C62828; color: #fff; }
+.eh-step.bad { color: #A61B1B; font-weight: 600; }
+.eh-step.warn .eh-dot { background: #D9480F; border-color: #D9480F; color: #fff; }
+.eh-step.warn { color: #9A3412; font-weight: 600; }
+.eh-bar { flex: 1; height: 2px; background: #D9DEE3; margin: 0 8px; min-width: 16px; }
+.eh-bar.done { background: #108A00; }
 
-/* Brand */
-.eh-brand { display: flex; align-items: center; gap: 10px; padding: 4px 4px 14px 4px; }
-.eh-logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg,#6366F1,#22C55E);
-           display: flex; align-items: center; justify-content: center; font-size: 19px; }
-.eh-brand b { font-size: 17px; color: #F8FAFC; letter-spacing: -0.01em; }
-.eh-brand span { display: block; font-size: 11.5px; color: #94A3B8; }
-.eh-wallet { background: linear-gradient(135deg,#312E81 0%,#4F46E5 60%,#6366F1 100%); border-radius: 14px;
-             padding: 14px 16px; margin: 10px 0 6px 0; }
-.eh-wallet .t { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #C7D2FE; font-weight: 700; }
-.eh-wallet .v { font-size: 24px; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
+/* People and wallet */
 .eh-avatar { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-             font-weight: 700; font-size: 14px; color: #fff; flex-shrink: 0; }
-.eh-person { display: flex; gap: 10px; align-items: center; }
-.eh-person .n { font-weight: 700; color: #0F172A; font-size: 14.5px; }
-.eh-person .s { font-size: 12.5px; color: #64748B; }
-[data-testid="stSidebar"] .eh-person .n { color: #F8FAFC; }
-[data-testid="stSidebar"] .eh-person .s { color: #94A3B8; }
+             font-weight: 600; font-size: 14px; color: #fff; flex-shrink: 0; }
+.eh-person { display: flex; gap: 12px; align-items: center; }
+.eh-person .n { font-weight: 600; color: #1F2328; font-size: 16.5px; }
+.eh-person .s { font-size: 14.5px; color: #5E6670; }
+.eh-wallet { background: #E6F4E2; border-radius: 12px; padding: 14px 16px; margin: 12px 0 6px 0; }
+.eh-wallet .t { font-size: 14px; color: #0B6B00; font-weight: 600; }
+.eh-wallet .v { font-size: 26px; font-weight: 700; color: #1F2328; }
+.eh-wallet .h { font-size: 14px; color: #5E6670; margin-top: 2px; }
+.eh-stat .k { font-size: 14.5px; color: #5E6670; }
+.eh-stat .v { font-size: 21px; font-weight: 700; color: #1F2328; }
 
-.eh-empty { text-align: center; padding: 38px 10px; color: #64748B; border: 1.5px dashed #CBD5E1; border-radius: 16px; }
-.eh-empty .e { font-size: 30px; }
-.eh-quote { border-left: 3px solid #E2E8F0; padding: 2px 0 2px 12px; color: #334155; font-size: 14px; margin: 6px 0; }
-.eh-pass { background: #DCFCE7; color: #166534; border-radius: 12px; padding: 12px 16px; font-weight: 700; }
-.eh-fail { background: #FEE2E2; color: #991B1B; border-radius: 12px; padding: 12px 16px; font-weight: 700; }
-.eh-log { font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 13px; background: #0F172A;
-          color: #E2E8F0; border-radius: 12px; padding: 14px 16px; line-height: 1.7; }
-.eh-log .err { color: #FCA5A5; } .eh-log .ok { color: #86EFAC; }
-div[data-testid="stVerticalBlockBorderWrapper"] { border-radius: 16px; }
-.stButton > button { border-radius: 10px; font-weight: 600; }
-[data-testid="stMetricValue"] { font-weight: 800; }
-[data-testid="stSidebarHeader"] img { height: 2.4rem; max-width: 100%; }
-.eh-stat .k { font-size: 12px; color: #64748B; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
-.eh-stat .v { font-size: 20px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; }
+.eh-empty { text-align: center; padding: 36px 10px; color: #5E6670; font-size: 17px; border: 1.5px dashed #D9DEE3; border-radius: 12px; }
+.eh-empty .e { font-size: 28px; }
+.eh-quote { border-left: 3px solid #D9DEE3; padding: 2px 0 2px 12px; color: #343A40; font-size: 16px; margin: 8px 0; }
+.eh-pass { background: #E6F4E2; color: #0B6B00; border-radius: 10px; padding: 14px 18px; font-weight: 600; font-size: 18px; }
+.eh-fail { background: #FDE7E7; color: #A61B1B; border-radius: 10px; padding: 14px 18px; font-weight: 600; font-size: 18px; }
+.eh-log { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; background: #F7F8F7; border: 1px solid #E3E6E8;
+          color: #1F2328; border-radius: 10px; padding: 14px 16px; line-height: 1.8; }
+.eh-log .err { color: #A61B1B; font-weight: 600; } .eh-log .ok { color: #0B6B00; font-weight: 600; }
+.eh-howto { background: #F7F8F7; border: 1px solid #E3E6E8; border-radius: 10px; padding: 14px 18px; font-size: 16px; color: #343A40; margin-bottom: 14px; }
+.eh-howto b { color: #1F2328; }
 </style>
 """
 
@@ -187,7 +174,7 @@ def chips(items) -> str:
     return "".join(f'<span class="eh-chip">{esc(i)}</span>' for i in (items or []))
 
 
-AVATAR_COLORS = ["#4F46E5", "#0EA5E9", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#EC4899", "#14B8A6"]
+AVATAR_COLORS = ["#108A00", "#1D4ED8", "#0E7490", "#B45309", "#7C3AED", "#BE185D", "#0B6B00", "#334155"]
 
 
 def avatar(name: str, size: int = 40) -> str:
@@ -204,13 +191,12 @@ def person(name: str, sub: str = "", size: int = 40) -> str:
 
 
 def header(title: str, subtitle: str = "", eyebrow: str = "") -> None:
-    st.markdown(f'<div class="eh-hero"><div class="eyebrow">{esc(eyebrow)}</div><h1>{esc(title)}</h1>'
-                f'<p>{esc(subtitle)}</p></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="eh-hero"><h1>{esc(title)}</h1><p>{esc(subtitle)}</p></div>', unsafe_allow_html=True)
 
 
-def kpi(label: str, value: str, sub: str = "", icon: str = "", tint: str = "#EEF2FF") -> str:
-    ic = f'<span class="icon" style="background:{tint}">{icon}</span>' if icon else ""
-    return (f'<div class="eh-card eh-kpi"><div class="label">{ic}{esc(label)}</div>'
+def kpi(label: str, value: str, sub: str = "", icon: str = "", tint: str = "") -> str:
+    """A number card. icon/tint are accepted but not shown, to keep the look plain."""
+    return (f'<div class="eh-card eh-kpi"><div class="label">{esc(label)}</div>'
             f'<div class="value">{esc(value)}</div><div class="sub">{sub}</div></div>')
 
 
@@ -222,6 +208,11 @@ def kpi_row(cards: list[str]) -> None:
     cols = st.columns(len(cards))
     for c, html_ in zip(cols, cards):
         c.markdown(html_, unsafe_allow_html=True)
+
+
+def howto(text: str) -> None:
+    """A short 'how to use this' box. Text may contain <b>."""
+    st.markdown(f'<div class="eh-howto">{text}</div>', unsafe_allow_html=True)
 
 
 def empty(text: str, emoji: str = "🗂️") -> None:
@@ -269,14 +260,14 @@ def show_flash() -> None:
 def _template() -> go.layout.Template:
     t = go.layout.Template()
     t.layout = go.Layout(
-        font=dict(family="Inter, system-ui, sans-serif", size=13, color="#334155"),
+        font=dict(family="Inter, system-ui, sans-serif", size=15, color="#343A40"),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         margin=dict(l=8, r=8, t=76, b=8),
-        xaxis=dict(showgrid=False, linecolor="#CBD5E1", ticks="", zeroline=False),
-        yaxis=dict(gridcolor="#EEF2F7", zeroline=False, ticks=""),
-        legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="left", x=0, title=None, font=dict(size=12.5)),
-        hoverlabel=dict(bgcolor="#0F172A", font_color="#F8FAFC", bordercolor="#0F172A"),
-        title=dict(font=dict(size=15, color="#0F172A"), x=0, xanchor="left", y=0.97, yanchor="top", yref="container", pad=dict(l=8)),
+        xaxis=dict(showgrid=False, linecolor="#D9DEE3", ticks="", zeroline=False),
+        yaxis=dict(gridcolor="#EEF0F2", zeroline=False, ticks=""),
+        legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="left", x=0, title=None, font=dict(size=14.5)),
+        hoverlabel=dict(bgcolor="#1F2328", font_color="#FFFFFF", bordercolor="#1F2328", font_size=15),
+        title=dict(font=dict(size=18, color="#1F2328"), x=0, xanchor="left", y=0.97, yanchor="top", yref="container", pad=dict(l=8)),
     )
     return t
 

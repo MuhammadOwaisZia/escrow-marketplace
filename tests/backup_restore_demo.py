@@ -7,7 +7,7 @@ Backup and recovery demo: "the instructor deletes things, we recover them".
 2. Damages the database the way someone might by accident:
      - DROP TABLE release_payment   (every payment made to freelancers)
      - DROP PROCEDURE sp_fund_milestone
-     - TRUNCATE dispute and bid      (all disputes and proposals deleted)
+     - TRUNCATE dispute and bid      (all disputes and bids deleted)
 3. Shows that the app's data is now broken.
 4. Restores from the backup and checks that every row count matches and
    escrow integrity is clean.

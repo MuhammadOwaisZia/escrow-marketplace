@@ -101,7 +101,7 @@ CREATE TABLE bid (
     job_id        bigint        NOT NULL REFERENCES job (job_id),
     freelancer_id bigint        NOT NULL REFERENCES freelancer (user_id),
     amount        numeric(12,2) NOT NULL CHECK (amount > 0),
-    proposal      text,
+    message       text,                                       -- the note sent with the bid
     status        bid_status    NOT NULL DEFAULT 'pending',
     created_at    timestamptz   NOT NULL DEFAULT now(),
     CONSTRAINT bid_one_per_freelancer UNIQUE (job_id, freelancer_id)

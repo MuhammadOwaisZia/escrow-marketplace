@@ -119,7 +119,7 @@ def bulk_load(cur, scale: float) -> None:
 
     # Accepted bid for every job that has a freelancer.
     run(cur, "bids (accepted)", """
-        INSERT INTO bid (job_id, freelancer_id, amount, proposal, status, created_at)
+        INSERT INTO bid (job_id, freelancer_id, amount, message, status, created_at)
         SELECT job_id, freelancer_id, round(budget * (0.8 + random() * 0.3)::numeric, 2),
                'I have done this many times. Happy to share examples.', 'accepted',
                posted_at + random() * interval '3 days'
@@ -127,7 +127,7 @@ def bulk_load(cur, scale: float) -> None:
 
     # 1-5 other bids per job (pending on open jobs, rejected elsewhere).
     run(cur, "bids (other)", f"""
-        INSERT INTO bid (job_id, freelancer_id, amount, proposal, status, created_at)
+        INSERT INTO bid (job_id, freelancer_id, amount, message, status, created_at)
         SELECT j.job_id, {f_lo} + floor(random() * ({f_hi} - {f_lo} + 1))::bigint,
                round(j.budget * (0.6 + random() * 0.7)::numeric, 2),
                'Interested. I can start this week.',
@@ -206,14 +206,14 @@ def create_staff_and_demo_users(cur) -> dict[str, int]:
         ids[key] = cur.fetchone()[0]
 
     clients = [("owais", "Muhammad Owais Zia", "owais@escrow.demo", "Nimbus Labs", 25000),
-               ("omar", "Omar Farooq", "omar@escrow.demo", "Indus Retail", 12000)]
+               ("munis", "Syed Munis Ahmed", "munis@escrow.demo", "Indus Retail", 12000)]
     for key, n, e, co, bal in clients:
         cur.execute("""INSERT INTO client (full_name, email, role, address, wallet_balance, company_name)
                        VALUES (%s, %s, 'client', ROW('22 Clifton Block 5','Karachi','Pakistan','75600'), %s, %s)
                        RETURNING user_id""", (n, e, bal, co))
         ids[key] = cur.fetchone()[0]
 
-    freelancers = [("bilal", "Bilal Ahmed", "bilal@escrow.demo", 35, 4.9, ["Python", "PostgreSQL", "Django", "React"], "Full-stack developer"),
+    freelancers = [("darwaish", "Muhammad Darwaish Khan", "darwaish@escrow.demo", 35, 4.9, ["Python", "PostgreSQL", "Django", "React"], "Full-stack developer"),
                    ("hira", "Hira Siddiqui", "hira@escrow.demo", 28, 4.8, ["UI/UX", "Figma", "Shopify"], "Product designer"),
                    ("daniyal", "Daniyal Shah", "daniyal@escrow.demo", 40, 4.7, ["Python", "SQL", "Power BI", "Machine Learning"], "Data engineer")]
     for key, n, e, rate, rating, sk, head in freelancers:
@@ -233,9 +233,9 @@ def call(cur, sql: str, params) -> int | None:
 
 def demo_story(cur, u: dict[str, int]) -> None:
     """Run the demo users through the real procedures (audit log fills up)."""
-    a, o, b, h, d = u["owais"], u["omar"], u["bilal"], u["hira"], u["daniyal"]
+    a, o, b, h, d = u["owais"], u["munis"], u["darwaish"], u["hira"], u["daniyal"]
 
-    # 1. Finished job: Owais hires Bilal, both milestones released.
+    # 1. Finished job: Owais hires Darwaish, both milestones released.
     j1 = call(cur, "CALL sp_post_job(%s,%s,%s,%s,%s,%s,NULL)",
               (a, "Build an analytics dashboard for Nimbus", "Django + PostgreSQL dashboard with charts and CSV export.",
                ["Python", "Django", "PostgreSQL"], 1800, "Web Development"))
@@ -248,7 +248,7 @@ def demo_story(cur, u: dict[str, int]) -> None:
         call(cur, "CALL sp_submit_work(%s,%s,%s)", (b, m, "Deployed to staging, credentials in the brief."))
         call(cur, "CALL sp_release_milestone(%s,%s)", (a, m))
 
-    # 2. Live job: Owais + Bilal, milestones in every state.
+    # 2. Live job: Owais + Darwaish, milestones in every state.
     j2 = call(cur, "CALL sp_post_job(%s,%s,%s,%s,%s,%s,NULL)",
               (a, "Escrow payment API for mobile app", "Secure REST API with PostgreSQL stored procedures.",
                ["Python", "PostgreSQL", "Docker"], 3000, "Web Development"))
@@ -268,7 +268,7 @@ def demo_story(cur, u: dict[str, int]) -> None:
     call(cur, "CALL sp_place_bid(%s,%s,%s,%s,NULL)", (h, j3, 1100, "Portfolio: 40+ brand systems. Three concepts in week one."))
     call(cur, "CALL sp_place_bid(%s,%s,%s,%s,NULL)", (b, j3, 1250, "I can build the landing page in React as well."))
 
-    # 4. Omar + Hira: work submitted, Omar disputes it.
+    # 4. Munis + Hira: work submitted, Munis disputes it.
     j4 = call(cur, "CALL sp_post_job(%s,%s,%s,%s,%s,%s,NULL)",
               (o, "Shopify theme for Indus Retail", "Custom Shopify theme with a faster checkout.",
                ["Shopify", "UI/UX"], 1500, "Design"))
@@ -280,7 +280,7 @@ def demo_story(cur, u: dict[str, int]) -> None:
     call(cur, "CALL sp_open_dispute(%s,%s,%s,%s,NULL)",
          (o, m4, "Checkout is not faster and the mobile layout is broken.", ["screenshot-mobile.png", "pagespeed.pdf"]))
 
-    # 5. Omar has an open job Daniyal can bid on.
+    # 5. Munis has an open job Daniyal can bid on.
     call(cur, "CALL sp_post_job(%s,%s,%s,%s,%s,%s,NULL)",
          (o, "Sales forecasting model in Power BI", "Monthly forecast from 3 years of sales data.",
           ["Power BI", "Python", "Machine Learning"], 900, "Data & AI"))

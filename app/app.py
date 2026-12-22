@@ -100,10 +100,11 @@ with st.sidebar:
         held = db.scalar("""SELECT coalesce(sum(m.amount),0) FROM milestone m JOIN job j USING (job_id)
                             WHERE m.status IN ('funded','submitted','disputed')
                               AND (j.client_id = %(u)s OR j.freelancer_id = %(u)s)""", {"u": user["user_id"]})
-        st.markdown(f'<div class="eh-wallet"><div class="t">Wallet balance</div>'
+        st.markdown(f'<div class="eh-wallet"><div class="t">Wallet</div>'
                     f'<div class="v">{ui.money(user["wallet_balance"])}</div>'
-                    f'<div class="t" style="margin-top:6px;text-transform:none;letter-spacing:0;font-weight:500">'
-                    f'{ui.money(held)} held in escrow</div></div>', unsafe_allow_html=True)
+                    f'<div class="h">{ui.money(held)} held in escrow</div></div>', unsafe_allow_html=True)
+
+    st.caption("Switch user above to see the app as a client, a freelancer or an arbitrator.")
 
 # ---------------------------------------------------------------------------
 # Navigation depends on the role

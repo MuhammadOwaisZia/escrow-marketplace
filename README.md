@@ -53,10 +53,10 @@ On macOS or Linux it is the same, with `source .venv/bin/activate` and forward s
 
 | User | Role | What to show |
 |---|---|---|
-| Muhammad Owais Zia | Client (Nimbus Labs) | A live contract with milestones in every escrow state, a job with proposals waiting, a finished job |
-| Omar Farooq | Client (Indus Retail) | A disputed milestone, an open job |
-| Bilal Ahmed | Freelancer | Work submitted and waiting for approval, earnings |
-| Hira Siddiqui | Freelancer | A milestone in dispute, a pending proposal |
+| Muhammad Owais Zia | Client (Nimbus Labs) | A live contract with milestones in every escrow state, a job with bids waiting, a finished job |
+| Syed Munis Ahmed | Client (Indus Retail) | A disputed milestone, an open job |
+| Muhammad Darwaish Khan | Freelancer | Work submitted and waiting for approval, earnings |
+| Hira Siddiqui | Freelancer | A milestone in dispute, a pending bid |
 | Daniyal Shah | Freelancer | Bidding on open jobs |
 | Sara Malik | Arbitrator | One fresh dispute to resolve (Hamza and Zoya hold the 3,000 historical ones) |
 | Platform Admin | Admin | Audit log, DB Lab |

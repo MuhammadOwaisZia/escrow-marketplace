@@ -78,7 +78,7 @@ CREATE OR REPLACE PROCEDURE sp_place_bid(
     p_freelancer_id bigint,
     p_job_id        bigint,
     p_amount        numeric,
-    p_proposal      text,
+    p_message       text,
     INOUT p_bid_id  bigint DEFAULT NULL)
 LANGUAGE plpgsql AS $$
 DECLARE
@@ -95,8 +95,8 @@ BEGIN
         RAISE EXCEPTION 'Job % is no longer open for bids', p_job_id;
     END IF;
 
-    INSERT INTO bid (job_id, freelancer_id, amount, proposal)
-    VALUES (p_job_id, p_freelancer_id, p_amount, p_proposal)
+    INSERT INTO bid (job_id, freelancer_id, amount, message)
+    VALUES (p_job_id, p_freelancer_id, p_amount, p_message)
     RETURNING bid_id INTO p_bid_id;
 EXCEPTION
     WHEN unique_violation THEN

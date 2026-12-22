@@ -1,4 +1,4 @@
-"""Freelancer workspace: active contracts, submitting work, proposals."""
+"""Freelancer workspace: active contracts, submitting work, bids."""
 from __future__ import annotations
 
 import streamlit as st
@@ -14,7 +14,7 @@ def render() -> None:
         ui.header("My contracts", "This page is for freelancers.", "Freelancer")
         return
     uid = user["user_id"]
-    ui.header("My contracts", "Deliver your milestones and get paid from escrow the moment the client approves.", "Freelancer")
+    ui.header("My contracts", "Deliver your work and get paid when the client approves.")
 
     stats = db.one("""
         SELECT (SELECT coalesce(sum(amount),0) FROM release_payment WHERE freelancer_id = %(u)s) AS earned,
@@ -26,12 +26,12 @@ def render() -> None:
     ui.kpi_row([
         ui.kpi("Earned", ui.money(stats["earned"], 0), "Released to your wallet", "💸", "#DCFCE7"),
         ui.kpi("Secured in escrow", ui.money(stats["held"], 0), "Funded by clients, waiting on you", "🔒", "#EEF2FF"),
-        ui.kpi("Active contracts", str(stats["active"]), f"{stats['pending_bids']} proposals waiting", "🤝", "#E0F2FE"),
+        ui.kpi("Active contracts", str(stats["active"]), f"{stats['pending_bids']} bids waiting", "🤝", "#E0F2FE"),
         ui.kpi("Rating", f"{stats['rating']:.2f}", "Out of 5", "⭐", "#FEF3C7"),
     ])
     st.write("")
 
-    t1, t2, t3 = st.tabs(["Active contracts", "Proposals", "Finished"])
+    t1, t2, t3 = st.tabs(["Active contracts", "My bids", "Finished"])
     jobs = db.df("""SELECT j.job_id, j.title, j.budget, j.status::text AS status, j.posted_at, j.category,
                            c.full_name AS client_name, c.company_name
                     FROM job j JOIN client c ON c.user_id = j.client_id
@@ -40,7 +40,7 @@ def render() -> None:
 
     def contracts(rows, show_actions: bool):
         if rows.empty:
-            ui.empty("Nothing here yet. Send proposals from the job board.", "🧭")
+            ui.empty("Nothing here yet. Place bids on the Find work page.", "🧭")
         for job in rows.itertuples():
             with st.container(border=True):
                 l, r = st.columns([3, 1])
@@ -66,7 +66,7 @@ def render() -> None:
                         FROM bid b JOIN job j USING (job_id)
                         WHERE b.freelancer_id = %s ORDER BY b.created_at DESC LIMIT 100""", (uid,))
         if bids.empty:
-            ui.empty("No proposals yet.", "✉️")
+            ui.empty("No bids yet. Go to Find work and press Place a bid.", "✉️")
         else:
             bids["status"] = bids.status.str.replace("_", " ").str.title()
             st.dataframe(bids[["job_id", "title", "amount", "budget", "status", "created_at"]], hide_index=True,
