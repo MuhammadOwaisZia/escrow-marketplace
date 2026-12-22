@@ -14,6 +14,8 @@ import streamlit as st
 PRIMARY = "#2EA043"
 INK = "#E6E8EB"
 MUTED = "#9AA3B2"
+HEADING = "#F0F2F5"
+BG = "#0E1117"
 # Chart series: the dark-mode steps of the validated categorical palette (blue, orange, aqua)
 SERIES = {"deposit": "#338ced", "refund": "#e76624", "release": "#00a888"}
 

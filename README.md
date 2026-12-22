@@ -125,7 +125,17 @@ It takes the newest file in `backups\`, asks you to type `yes`, then rebuilds th
 python tests\backup_restore_demo.py
 ```
 
-`backups\escrow_initial.dump` is already in the repo: a full backup of a freshly built database, so you can recover even if you never made one yourself. If the scripts can't find PostgreSQL, add `--pg-bin "C:\Program Files\PostgreSQL\18\bin"`. pgAdmin can do the same with right-click on the database, then **Backup…** / **Restore…** (format: Custom).
+`backups\escrow_initial.dump` is already in the repo: a full backup of a freshly built database, so you can recover even if you never made one yourself. The scripts find `pg_dump` / `pg_restore` by themselves (PATH, the running server, the Windows registry and PostgreSQL service, common folders, then pgAdmin's own copy). If they still can't, open the Windows **Services** app, double-click **postgresql-x64-18**, copy the folder from *Path to executable*, and run once with `--pg-bin "<that folder>"`; it is remembered after that. pgAdmin can do the same with right-click on the database, then **Backup…** / **Restore…** (format: Custom).
+
+## Switching the theme
+
+The app has two saved looks: `dark` (current) and `light`. Only the colours change; pages, buttons and the database stay the same.
+
+```powershell
+python scripts\use_theme.py light    # or: dark
+```
+
+Then restart the app. The themes live in `themes\dark` and `themes\light`.
 
 ## Running the tests
 

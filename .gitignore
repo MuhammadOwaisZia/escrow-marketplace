@@ -11,3 +11,6 @@ app/.streamlit/secrets.toml
 # Backups: keep the starting backup in git, not plain-SQL copies or demo files
 backups/*.sql
 backups/demo_before_damage.dump
+
+# Remembered PostgreSQL bin folder (machine-specific)
+.pg_bin

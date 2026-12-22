@@ -59,7 +59,7 @@ def render() -> None:
             d = m[m.kind == kind]
             fig.add_trace(go.Scatter(
                 x=d.month, y=d.total, name=names[kind], mode="lines+markers",
-                line=dict(color=ui.SERIES[kind], width=2), marker=dict(size=8, line=dict(width=2, color="#0E1117")),
+                line=dict(color=ui.SERIES[kind], width=2), marker=dict(size=8, line=dict(width=2, color=ui.BG)),
                 customdata=d.n, hovertemplate="%{x|%b %Y}<br><b>$%{y:,.0f}</b> · %{customdata:,} payments<extra>" + names[kind] + "</extra>"))
         fig.update_layout(title="Money through escrow, last 12 months", height=360, hovermode="x unified",
                           yaxis=dict(tickprefix="$", tickformat="~s"))
@@ -68,7 +68,7 @@ def render() -> None:
     with right, st.container(border=True):
         t = _top()
         fig = go.Figure(go.Bar(
-            x=t.earned, y=t.full_name, orientation="h", marker=dict(color="#2EA043", cornerradius=4),
+            x=t.earned, y=t.full_name, orientation="h", marker=dict(color=ui.PRIMARY, cornerradius=4),
             text=[ui.short_money(v) for v in t.earned], textposition="outside", cliponaxis=False,
             customdata=t[["n", "rating"]], hovertemplate="<b>%{y}</b><br>$%{x:,.0f} from %{customdata[0]} milestones"
                                                          "<br>Rating %{customdata[1]}<extra></extra>"))

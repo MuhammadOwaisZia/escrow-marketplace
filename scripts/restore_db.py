@@ -42,6 +42,7 @@ def restore(dsn: str, file: Path, pg_bin: str | None = None, quiet: bool = False
     name = dbname(dsn)
     t = time.perf_counter()
     say = (lambda *_: None) if quiet else print
+    pg_restore = find_tool("pg_restore", pg_bin, dsn)   # find it before dropping anything
 
     admin = psycopg2.connect(make_dsn(dsn, dbname="postgres"))
     admin.autocommit = True
@@ -57,7 +58,6 @@ def restore(dsn: str, file: Path, pg_bin: str | None = None, quiet: bool = False
     say("[2/4] Group roles are in place")
 
     say(f"[3/4] Restoring {file.name} ...")
-    pg_restore = find_tool("pg_restore", pg_bin)
     args, env = conn_env(dsn)
     res = subprocess.run([pg_restore, *args, "-d", name, "--no-owner", "--exit-on-error", str(file)],
                          env=env, capture_output=True, text=True)

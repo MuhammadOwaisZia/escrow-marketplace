@@ -44,7 +44,7 @@ def milestone_row(m, user: dict, side: str) -> None:
     with st.container(border=True):
         a, b, c = st.columns([2, 3, 1.3], vertical_alignment="center")
         due = f"due {m.due_date:%d %b}" if m.due_date is not None else ""
-        a.markdown(f'<div style="font-weight:600;font-size:18px;color:#F0F2F5">{ui.esc(m.title)}</div>'
+        a.markdown(f'<div style="font-weight:600;font-size:18px;color:{ui.HEADING}">{ui.esc(m.title)}</div>'
                    f'<div class="eh-meta">{ui.money(m.amount)} · {due} · #{m.milestone_id}</div>',
                    unsafe_allow_html=True)
         b.markdown(ui.stepper(m.status), unsafe_allow_html=True)

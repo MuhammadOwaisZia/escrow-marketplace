@@ -34,7 +34,7 @@ def counts(dsn: str) -> dict[str, int]:
 
 
 def backup(dsn: str, out_dir, pg_bin: str | None = None, plain_sql: bool = False, name: str | None = None):
-    pg_dump = find_tool("pg_dump", pg_bin)
+    pg_dump = find_tool("pg_dump", pg_bin, dsn)
     args, env = conn_env(dsn)
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = name or f"escrow_{datetime.now():%Y-%m-%d_%H%M}"
