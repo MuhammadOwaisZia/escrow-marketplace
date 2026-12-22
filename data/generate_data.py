@@ -205,7 +205,7 @@ def create_staff_and_demo_users(cur) -> dict[str, int]:
                        RETURNING user_id""", (n, e, r))
         ids[key] = cur.fetchone()[0]
 
-    clients = [("ayesha", "Ayesha Khan", "ayesha@escrow.demo", "Nimbus Labs", 25000),
+    clients = [("owais", "Muhammad Owais Zia", "owais@escrow.demo", "Nimbus Labs", 25000),
                ("omar", "Omar Farooq", "omar@escrow.demo", "Indus Retail", 12000)]
     for key, n, e, co, bal in clients:
         cur.execute("""INSERT INTO client (full_name, email, role, address, wallet_balance, company_name)
@@ -233,9 +233,9 @@ def call(cur, sql: str, params) -> int | None:
 
 def demo_story(cur, u: dict[str, int]) -> None:
     """Run the demo users through the real procedures (audit log fills up)."""
-    a, o, b, h, d = u["ayesha"], u["omar"], u["bilal"], u["hira"], u["daniyal"]
+    a, o, b, h, d = u["owais"], u["omar"], u["bilal"], u["hira"], u["daniyal"]
 
-    # 1. Finished job: Ayesha hires Bilal, both milestones released.
+    # 1. Finished job: Owais hires Bilal, both milestones released.
     j1 = call(cur, "CALL sp_post_job(%s,%s,%s,%s,%s,%s,NULL)",
               (a, "Build an analytics dashboard for Nimbus", "Django + PostgreSQL dashboard with charts and CSV export.",
                ["Python", "Django", "PostgreSQL"], 1800, "Web Development"))
@@ -248,7 +248,7 @@ def demo_story(cur, u: dict[str, int]) -> None:
         call(cur, "CALL sp_submit_work(%s,%s,%s)", (b, m, "Deployed to staging, credentials in the brief."))
         call(cur, "CALL sp_release_milestone(%s,%s)", (a, m))
 
-    # 2. Live job: Ayesha + Bilal, milestones in every state.
+    # 2. Live job: Owais + Bilal, milestones in every state.
     j2 = call(cur, "CALL sp_post_job(%s,%s,%s,%s,%s,%s,NULL)",
               (a, "Escrow payment API for mobile app", "Secure REST API with PostgreSQL stored procedures.",
                ["Python", "PostgreSQL", "Docker"], 3000, "Web Development"))
@@ -261,7 +261,7 @@ def demo_story(cur, u: dict[str, int]) -> None:
     call(cur, "CALL sp_submit_work(%s,%s,%s)", (b, m1, "Schema, 9 procedures and tests pushed to the repo."))
     call(cur, "CALL sp_fund_milestone(%s,%s)", (a, m2))
 
-    # 3. Open job with bids waiting for Ayesha.
+    # 3. Open job with bids waiting for Owais.
     j3 = call(cur, "CALL sp_post_job(%s,%s,%s,%s,%s,%s,NULL)",
               (a, "Design a brand identity and landing page", "Logo, colour system and a one-page site in Figma.",
                ["UI/UX", "Figma"], 1200, "Design"))

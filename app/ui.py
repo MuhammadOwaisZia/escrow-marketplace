@@ -191,7 +191,8 @@ AVATAR_COLORS = ["#4F46E5", "#0EA5E9", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6
 
 
 def avatar(name: str, size: int = 40) -> str:
-    initials = "".join(p[0] for p in (name or "?").split()[:2]).upper()
+    parts = (name or "?").split()
+    initials = (parts[0][0] + (parts[-1][0] if len(parts) > 1 else "")).upper()
     color = AVATAR_COLORS[sum(map(ord, name or "")) % len(AVATAR_COLORS)]
     return (f'<span class="eh-avatar" style="background:{color};width:{size}px;height:{size}px;'
             f'font-size:{int(size * .36)}px">{esc(initials)}</span>')

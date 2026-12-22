@@ -42,7 +42,9 @@ def _categories():
 
 def render() -> None:
     user = st.session_state.user
-    first = user["full_name"].split()[0]
+    parts = user["full_name"].split()
+    # "Muhammad Owais Zia" -> "Owais": skip a leading Muhammad, as people are usually called by their second name
+    first = parts[1] if len(parts) > 2 and parts[0].lower() in ("muhammad", "mohammad", "mohammed") else parts[0]
     ui.header(f"Welcome back, {first}", "Every payment on EscrowHub is held safely until the work is approved.",
               "Overview")
 

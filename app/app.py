@@ -65,7 +65,7 @@ def load_user(uid: int) -> dict | None:
 
 
 users = demo_users()
-labels = {int(r.user_id): f"{r.full_name}  ·  {ui.STATUS_STYLE[r.role][2]}" for r in users.itertuples()}
+labels = {int(r.user_id): r.full_name for r in users.itertuples()}  # role is shown on the card below
 
 with st.sidebar:
     if "uid" not in st.session_state:
@@ -93,7 +93,9 @@ st.session_state.user = user
 role = user["role"]
 
 with st.sidebar:
-    st.markdown(ui.person(user["full_name"], ui.esc(user["subtitle"])), unsafe_allow_html=True)
+    role_label = ui.STATUS_STYLE[role][2]
+    sub = role_label if user["subtitle"] == role_label else f'{role_label} · {ui.esc(user["subtitle"])}'
+    st.markdown(ui.person(user["full_name"], sub), unsafe_allow_html=True)
     if role in ("client", "freelancer"):
         held = db.scalar("""SELECT coalesce(sum(m.amount),0) FROM milestone m JOIN job j USING (job_id)
                             WHERE m.status IN ('funded','submitted','disputed')

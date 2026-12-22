@@ -3,13 +3,13 @@
 Before the presentation: run `python scripts/setup_db.py …` so the data is fresh, start the app, and start the practice server on port 5433 for the crash demo.
 
 ## 1. The marketplace (2 min)
-1. Signed in as **Ayesha Khan** → **Overview**: money held in escrow, paid out, refunded; charts come straight from the `payment` inheritance parent (`tableoid::regclass` tells deposit / release / refund apart).
+1. Signed in as **Muhammad Owais Zia** → **Overview**: money held in escrow, paid out, refunded; charts come straight from the `payment` inheritance parent (`tableoid::regclass` tells deposit / release / refund apart).
 2. **My jobs → Hiring**: "Design a brand identity" has proposals. Click **Hire** on Hira. (`sp_accept_bid` locks the job row; the other bids become rejected.)
 
 ## 2. Client funds escrow, freelancer delivers, safe release (3 min)
 1. On the hired job click **＋ Add milestone**, keep **Fund it now** ticked. Wallet in the sidebar drops, "held in escrow" rises.
 2. Switch to **Hira Siddiqui** → **My contracts** → **Submit work** with a short note.
-3. Switch back to **Ayesha** → **Approve & pay**. The stepper turns to *Paid*.
+3. Switch back to **Owais** → **Approve & pay**. The stepper turns to *Paid*.
 4. Switch to **Platform Admin** → **Audit log**: the wallet change, the `release_payment` row and the milestone status change, all with the same transaction id. Click a row to see before/after JSON.
 
 ## 3. Blocked double release (2 min)

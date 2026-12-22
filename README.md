@@ -53,7 +53,7 @@ On macOS or Linux it is the same, with `source .venv/bin/activate` and forward s
 
 | User | Role | What to show |
 |---|---|---|
-| Ayesha Khan | Client (Nimbus Labs) | A live contract with milestones in every escrow state, a job with proposals waiting, a finished job |
+| Muhammad Owais Zia | Client (Nimbus Labs) | A live contract with milestones in every escrow state, a job with proposals waiting, a finished job |
 | Omar Farooq | Client (Indus Retail) | A disputed milestone, an open job |
 | Bilal Ahmed | Freelancer | Work submitted and waiting for approval, earnings |
 | Hira Siddiqui | Freelancer | A milestone in dispute, a pending proposal |
